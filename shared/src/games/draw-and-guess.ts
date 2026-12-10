@@ -6,6 +6,11 @@ export const DRAW_COLORS = [
   '#101225', '#F8FAFC', '#F87171', '#FB923C', '#FACC15', '#22C55E', '#22D3EE', '#3B82F6', '#8B5CF6', '#F472B6', '#92400E', '#94A3B8',
 ];
 export const BRUSH_SIZES = [4, 10, 20, 40];
+/** Lines the artist may draw on a limited-ink turn. Undo and clear do not refund ink. */
+export const INK_LIMIT_STROKES = 5;
+/** Chance that a turn is a limited-ink turn when the setting is "Some turns". */
+export const INK_TURN_CHANCE = 0.35;
+
 export const DRAW_LIMITS = {
   maxPointsPerOp: 120,
   maxStrokes: 600,
@@ -49,6 +54,9 @@ export interface DrawGuessHostView {
   hint: string[];
   /** Subtle clue about the word (null before a word is chosen or when hints are off). */
   clue: string | null;
+  /** Limited ink: lines allowed this turn (null = unlimited) and lines used so far. */
+  inkLimit: number | null;
+  inkUsed: number;
   deadline: number | null;
   drawTime: number;
   /** Increments with every applied drawing batch. If a client's copy differs it asks for a full resync. */
@@ -76,6 +84,8 @@ export interface DrawGuessPlayerView {
   word: string | null;
   hint: string[];
   clue: string | null;
+  inkLimit: number | null;
+  inkUsed: number;
   deadline: number | null;
   /** Guessers mirror the drawing on their phone (for remote play); see drawingVersion on the host view. */
   drawingVersion: number;

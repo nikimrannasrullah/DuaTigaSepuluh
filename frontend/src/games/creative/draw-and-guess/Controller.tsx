@@ -8,7 +8,7 @@ import { Button } from '../../../components/Button';
 import { getAudio } from '../../../audio/AudioManager';
 import { DrawingSurface } from './surface';
 import { useDrawingSync } from './useDrawingSync';
-import { WordClue, WordHint } from './Hint';
+import { InkMeter, WordClue, WordHint } from './Hint';
 
 const FLUSH_MS = 50;
 
@@ -65,12 +65,17 @@ function DrawerPad({ view, send, sendFast, offset, room }: ControllerProps<DrawG
   const active = useRef<{ id: number; lastX: number; lastY: number; buf: number[] } | null>(null);
   const turnRef = useRef(view.turn);
   const audio = getAudio('controller');
+  // Lines started locally this turn; the server's count wins if it is higher.
+  const [started, setStarted] = useState(0);
+  const inkUsed = Math.max(started, view.inkUsed);
+  const outOfInk = view.inkLimit !== null && inkUsed >= view.inkLimit;
 
   useEffect(() => {
     if (turnRef.current !== view.turn) {
       turnRef.current = view.turn;
       nextId.current = 1;
       surface.reset();
+      setStarted(0);
     }
   }, [view.turn, surface]);
 
@@ -108,6 +113,12 @@ function DrawerPad({ view, send, sendFast, offset, room }: ControllerProps<DrawG
 
   const onDown = (e: React.PointerEvent) => {
     if (view.phase !== 'drawing' || surface.strokes.length >= DRAW_LIMITS.maxStrokes) return;
+    if (outOfInk) {
+      audio.sfx('wrong');
+      audio.vibrate([30, 40, 30]);
+      return;
+    }
+    setStarted((n) => n + 1);
     e.currentTarget.setPointerCapture(e.pointerId);
     const [x, y] = toCanvas(e);
     const id = nextId.current++;
@@ -168,6 +179,7 @@ function DrawerPad({ view, send, sendFast, offset, room }: ControllerProps<DrawG
           <TimerBar deadline={view.deadline} total={drawTime} offset={offset} color="#F472B6" />
         </div>
       </div>
+      {view.inkLimit !== null && <InkMeter limit={view.inkLimit} used={inkUsed} />}
       <div className="relative mx-auto aspect-square w-full max-w-[min(100%,62vh)] overflow-hidden rounded-2xl border-2 border-white/10">
         <canvas
           ref={canvasRef}
@@ -257,6 +269,7 @@ function GuesserPad({ view, send, offset, onEvent, room }: ControllerProps<DrawG
       <TimerBar deadline={view.deadline} total={drawTime} offset={offset} color="#F472B6" />
       <WordHint hint={view.hint} />
       <WordClue clue={view.clue} />
+      <InkMeter limit={view.inkLimit} used={view.inkUsed} />
       <div className="mx-auto aspect-square w-full max-w-[min(100%,34vh)] overflow-hidden rounded-2xl border-2 border-white/10">
         <canvas ref={canvasRef} className="size-full" />
       </div>

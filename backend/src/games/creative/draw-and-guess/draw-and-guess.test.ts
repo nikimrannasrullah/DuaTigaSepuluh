@@ -154,3 +154,32 @@ describe('Built-in drawing clues', () => {
     }
   });
 });
+
+describe('Draw & Guess options', () => {
+  it('limited ink stops new lines after the limit, even after undo', async () => {
+    const { room, transport } = makeRoom();
+    const [a, b] = ['A', 'B'].map((n, i) => room.join(n, `s${i}`)).map((r) => (r.ok ? r.player : null)!);
+    await startGame(room, vi, 'draw-and-guess', { turns: 2, drawTime: 30, limitedInk: 'always', clue: false });
+    const drawer = transport.last('host-socket', 'game:host').drawerId === a.id ? a : b;
+    room.handleInput(drawer.id, 'choose', { index: 0 });
+    await flush();
+    let host = transport.last('host-socket', 'game:host');
+    expect(host.inkLimit).toBe(5);
+    expect(host.clue).toBeNull(); // clue turned off
+    for (let id = 1; id <= 5; id++) room.handleInput(drawer.id, 'draw', { ops: [{ op: 'begin', id, color: '#101225', size: 10, erase: false, x: 1, y: 1 }] });
+    room.handleInput(drawer.id, 'draw', { ops: [{ op: 'undo' }] });
+    const before = transport.all('host-socket', 'game:event').length;
+    room.handleInput(drawer.id, 'draw', { ops: [{ op: 'begin', id: 6, color: '#101225', size: 10, erase: false, x: 1, y: 1 }] });
+    expect(transport.all('host-socket', 'game:event').length).toBe(before); // rejected: no ink left
+    await flush();
+    host = transport.last('host-socket', 'game:host');
+    expect(host.inkUsed).toBe(5);
+  });
+
+  it('has unlimited ink when the twist is off', async () => {
+    const { room, transport } = makeRoom();
+    ['A', 'B'].forEach((n, i) => room.join(n, `s${i}`));
+    await startGame(room, vi, 'draw-and-guess', { turns: 2, drawTime: 30, limitedInk: 'off' });
+    expect(transport.last('host-socket', 'game:host').inkLimit).toBeNull();
+  });
+});

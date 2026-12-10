@@ -1,6 +1,8 @@
 import {
   cleanText,
   getGameMeta,
+  INK_LIMIT_STROKES,
+  INK_TURN_CHANCE,
   type DrawGuessCorrect,
   type DrawGuessHostView,
   type DrawGuessPhase,
@@ -85,6 +87,14 @@ class DrawAndGuess implements GameInstance {
     return a;
   }
 
+  /** Decide whether this turn is a limited-ink turn. */
+  private rollInk(): number | null {
+    const mode = String(this.ctx.settings.limitedInk ?? 'off');
+    if (mode === 'always') return INK_LIMIT_STROKES;
+    if (mode === 'sometimes' && this.ctx.random() < INK_TURN_CHANCE) return INK_LIMIT_STROKES;
+    return null;
+  }
+
   private takeWord(): DrawingWordRecord {
     const w = this.words[this.wordCursor % this.words.length];
     this.wordCursor++;
@@ -121,7 +131,7 @@ class DrawAndGuess implements GameInstance {
     this.word = '';
     this.clue = null;
     this.revealed.clear();
-    this.board.reset();
+    this.board.reset(this.rollInk());
     this.drawingVersion = 0;
     this.correct = [];
     this.guesses.clear();
@@ -137,7 +147,7 @@ class DrawAndGuess implements GameInstance {
     this.ctx.clearTimer(this.timer);
     const picked = this.choices[index] ?? this.choices[0];
     this.word = picked.word;
-    this.clue = picked.hint;
+    this.clue = this.ctx.settings.clue === false ? null : picked.hint;
     this.phase = 'drawing';
     this.drawStartedAt = this.ctx.now();
     this.deadline = this.drawStartedAt + this.drawMs;
@@ -184,6 +194,8 @@ class DrawAndGuess implements GameInstance {
       const msg: DrawOpsEvent = { ops: applied, version: this.drawingVersion };
       this.ctx.emitHost('draw:ops', msg);
       for (const pl of this.ctx.players()) if (pl.id !== this.drawerId && pl.connected) this.ctx.emitPlayer(pl.id, 'draw:ops', msg);
+      // On limited-ink turns every new line changes the ink meter on all screens.
+      if (this.board.strokeLimit !== null && applied.some((o) => o.op === 'begin')) this.ctx.sync();
     } else if (type === 'resync') {
       if (playerId === this.drawerId) return;
       this.ctx.emitPlayer(playerId, 'draw:full', this.fullDrawing());
@@ -294,6 +306,8 @@ class DrawAndGuess implements GameInstance {
       drawerColor: drawer?.color ?? '#F472B6',
       hint: this.word ? maskWord(this.word, this.revealed) : [],
       clue: this.clue,
+      inkLimit: this.board.strokeLimit,
+      inkUsed: this.board.strokesStarted,
       deadline: this.deadline,
       drawTime: this.drawMs / 1000,
       drawingVersion: this.drawingVersion,
@@ -322,6 +336,8 @@ class DrawAndGuess implements GameInstance {
       word: (isDrawer && this.phase === 'drawing') || revealed ? this.word : null,
       hint: this.word ? maskWord(this.word, this.revealed) : [],
       clue: this.clue,
+      inkLimit: this.board.strokeLimit,
+      inkUsed: this.board.strokesStarted,
       deadline: this.deadline,
       drawingVersion: this.drawingVersion,
       guessed: !!mineCorrect,
