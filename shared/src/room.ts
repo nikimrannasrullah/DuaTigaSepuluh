@@ -48,6 +48,8 @@ export interface RoomSnapshot {
   hostConnected: boolean;
   maxPlayers: number;
   players: PlayerPublic[];
+  /** The player who can run the room from their phone (first to join, while connected). */
+  leaderId: string | null;
   selectedGame: { gameId: GameId; settings: GameSettings } | null;
   /** Server epoch ms at which the intro (GAME_READY) auto-advances. */
   introEndsAt: number | null;

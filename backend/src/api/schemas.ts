@@ -35,6 +35,7 @@ export const wordInput = z.object({
   word: z.string().min(2).max(40),
   difficulty,
   category: z.string().max(40).optional().nullable(),
+  hint: z.string().trim().max(80).optional().nullable().transform((v) => v || null),
   language: z.string().min(2).max(8).default('en'),
   active: z.boolean().default(true),
 });

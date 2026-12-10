@@ -9,7 +9,7 @@ import { Avatar } from '../../../components/Avatar';
 import { useMusic } from '../../../audio/useAudio';
 import { getAudio } from '../../../audio/AudioManager';
 import { useDrawingSync } from './useDrawingSync';
-import { WordHint } from './Hint';
+import { WordClue, WordHint } from './Hint';
 
 export function DrawGuessHost({ view, offset, action, onEvent }: HostGameProps<DrawGuessHostView>) {
   const { phase } = view;
@@ -81,6 +81,7 @@ export function DrawGuessHost({ view, offset, action, onEvent }: HostGameProps<D
         <div className="card p-5">
           <div className="label mb-3 text-center">Guess the word</div>
           {phase === 'drawing' ? <WordHint hint={view.hint} large /> : <p className="text-center text-muted">{phase === 'choosing' ? 'Get ready…' : 'Round over'}</p>}
+          {phase === 'drawing' && <div className="mt-4"><WordClue clue={view.clue} large /></div>}
           {phase === 'drawing' && (
             <div className="mt-5">
               <TimerBar deadline={view.deadline} total={view.drawTime} offset={offset} color="#F472B6" ticks />

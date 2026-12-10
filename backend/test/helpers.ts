@@ -44,7 +44,7 @@ export class StaticContent implements ContentService {
     return this.questions.slice(0, q.count);
   }
   async getDrawingWords(q: { count: number }) {
-    return this.words.slice(0, q.count);
+    return this.words.slice(0, q.count).map((word) => ({ word, hint: `clue for ${word.length} letters` }));
   }
 }
 

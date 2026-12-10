@@ -16,8 +16,28 @@ if (isProd && sessionSecret.length < 32) {
   throw new Error('ADMIN_SESSION_SECRET must be set to a random string of at least 32 characters in production.');
 }
 
-/** Strip a trailing slash so URLs can be joined safely. */
-const publicUrl = (process.env.PUBLIC_URL ?? '').trim().replace(/\/+$/, '') || null;
+/**
+ * Turn a URL-ish setting into a clean origin. A bare domain such as "play.example.com" gets https:// added
+ * (a common mistake that otherwise blocks every browser connection), with a warning in the log.
+ */
+export function normalizeOrigin(raw: string, name: string): string | null {
+  let v = raw.trim().replace(/\/+$/, '');
+  if (!v) return null;
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) {
+    const scheme = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v) ? 'http' : 'https';
+    console.warn(`[config] ${name} "${v}" has no http:// or https://. Using "${scheme}://${v}". Please fix this in your .env.`);
+    v = `${scheme}://${v}`;
+  }
+  try {
+    const u = new URL(v);
+    return `${u.protocol}//${u.host}${u.pathname.replace(/\/+$/, '')}`;
+  } catch {
+    console.warn(`[config] Ignoring ${name} "${raw.trim()}": it is not a valid URL.`);
+    return null;
+  }
+}
+
+const publicUrl = normalizeOrigin(process.env.PUBLIC_URL ?? '', 'PUBLIC_URL');
 
 export const config = {
   nodeEnv,
@@ -31,8 +51,9 @@ export const config = {
   /** Empty list = same-origin + LAN/private addresses are allowed (see multiplayer/origins.ts). */
   allowedOrigins: (process.env.ALLOWED_ORIGINS ?? '')
     .split(',')
-    .map((s) => s.trim().replace(/\/+$/, ''))
-    .filter(Boolean),
+    .map((s) => normalizeOrigin(s, 'ALLOWED_ORIGINS'))
+    .filter((s): s is string => !!s)
+    .map((s) => new URL(s).origin),
   adminSessionSecret: sessionSecret || 'dev-only-insecure-secret-change-me-please-0000',
   adminUsername: process.env.ADMIN_USERNAME ?? 'admin',
   adminPassword: process.env.ADMIN_PASSWORD ?? '',

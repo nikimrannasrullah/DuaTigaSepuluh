@@ -10,6 +10,7 @@ import {
   type DrawOpsEvent,
 } from '@dts/shared';
 import type { GameContext, GameInstance, GameModule } from '../../../game-engine/types.js';
+import type { DrawingWordRecord } from '../../../services/content.js';
 import { DrawingBoard } from './drawing.js';
 import { compareGuess, drawerScore, guesserScore, maskWord } from './scoring.js';
 
@@ -18,10 +19,23 @@ export const REVEAL_MS = 6000;
 export const LEADERBOARD_MS = 4500;
 export const DRAWER_GRACE_MS = 8000;
 const MAX_GUESSES_PER_TURN = 40;
-const FALLBACK_WORDS = ['cat', 'house', 'sun', 'tree', 'car', 'pizza', 'rocket', 'guitar', 'banana', 'robot', 'rainbow', 'umbrella'];
+const FALLBACK_WORDS: DrawingWordRecord[] = [
+  { word: 'cat', hint: 'Purrs, naps and ignores you' },
+  { word: 'house', hint: 'Where the heart is' },
+  { word: 'sun', hint: 'Rises every morning' },
+  { word: 'tree', hint: 'Home for nests and swings' },
+  { word: 'car', hint: 'Four wheels and a steering wheel' },
+  { word: 'pizza', hint: 'Round, cheesy and sliced' },
+  { word: 'rocket', hint: 'Blasts off into space' },
+  { word: 'guitar', hint: 'Six strings to strum' },
+  { word: 'banana', hint: 'Comes in its own yellow wrapper' },
+  { word: 'robot', hint: 'Metal helper that beeps' },
+  { word: 'rainbow', hint: 'Seven colours after a storm' },
+  { word: 'umbrella', hint: 'Opens up when it pours' },
+];
 
 class DrawAndGuess implements GameInstance {
-  private words: string[] = [];
+  private words: DrawingWordRecord[] = [];
   private wordCursor = 0;
   private rotation: string[] = [];
   private rotationCursor = 0;
@@ -30,8 +44,9 @@ class DrawAndGuess implements GameInstance {
   private readonly drawMs: number;
   private phase: DrawGuessPhase = 'choosing';
   private drawerId = '';
-  private choices: string[] = [];
+  private choices: DrawingWordRecord[] = [];
   private word = '';
+  private clue: string | null = null;
   private revealed = new Set<number>();
   private board = new DrawingBoard();
   private drawingVersion = 0;
@@ -70,7 +85,7 @@ class DrawAndGuess implements GameInstance {
     return a;
   }
 
-  private takeWord(): string {
+  private takeWord(): DrawingWordRecord {
     const w = this.words[this.wordCursor % this.words.length];
     this.wordCursor++;
     return w;
@@ -104,6 +119,7 @@ class DrawAndGuess implements GameInstance {
     this.phase = 'choosing';
     this.choices = [this.takeWord(), this.takeWord(), this.takeWord()];
     this.word = '';
+    this.clue = null;
     this.revealed.clear();
     this.board.reset();
     this.drawingVersion = 0;
@@ -119,7 +135,9 @@ class DrawAndGuess implements GameInstance {
   private chooseWord(index: number): void {
     if (this.phase !== 'choosing') return;
     this.ctx.clearTimer(this.timer);
-    this.word = this.choices[index] ?? this.choices[0];
+    const picked = this.choices[index] ?? this.choices[0];
+    this.word = picked.word;
+    this.clue = picked.hint;
     this.phase = 'drawing';
     this.drawStartedAt = this.ctx.now();
     this.deadline = this.drawStartedAt + this.drawMs;
@@ -210,7 +228,7 @@ class DrawAndGuess implements GameInstance {
   private endTurn(): void {
     if (this.phase !== 'drawing' && this.phase !== 'choosing') return;
     this.clearTurnTimers();
-    if (!this.word) this.word = this.choices[0];
+    if (!this.word) this.word = this.choices[0].word;
     const guesserCount = Math.max(this.guessers().length, this.correct.length);
     this.drawerPoints = this.ctx.player(this.drawerId) ? drawerScore(this.correct.length, guesserCount) : 0;
     if (this.drawerPoints) this.ctx.scores.award(this.drawerId, this.drawerPoints);
@@ -275,6 +293,7 @@ class DrawAndGuess implements GameInstance {
       drawerName: drawer?.nickname ?? 'Artist',
       drawerColor: drawer?.color ?? '#F472B6',
       hint: this.word ? maskWord(this.word, this.revealed) : [],
+      clue: this.clue,
       deadline: this.deadline,
       drawTime: this.drawMs / 1000,
       drawingVersion: this.drawingVersion,
@@ -299,9 +318,10 @@ class DrawAndGuess implements GameInstance {
       totalTurns: this.totalTurns,
       role: isDrawer ? 'drawer' : 'guesser',
       drawerName: this.ctx.player(this.drawerId)?.nickname ?? 'Artist',
-      choices: isDrawer && this.phase === 'choosing' ? this.choices : null,
+      choices: isDrawer && this.phase === 'choosing' ? this.choices.map((c) => c.word) : null,
       word: (isDrawer && this.phase === 'drawing') || revealed ? this.word : null,
       hint: this.word ? maskWord(this.word, this.revealed) : [],
+      clue: this.clue,
       deadline: this.deadline,
       drawingVersion: this.drawingVersion,
       guessed: !!mineCorrect,

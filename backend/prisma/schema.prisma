@@ -75,6 +75,8 @@ model DrawingWord {
   word       String
   difficulty String
   category   String?
+  /// Subtle clue shown to guessers.
+  hint       String?
   language   String   @default("en")
   active     Boolean  @default(true)
   createdAt  DateTime @default(now())

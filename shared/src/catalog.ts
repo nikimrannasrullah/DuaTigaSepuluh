@@ -88,7 +88,7 @@ export const GAME_CATALOG: GameMeta[] = [
     name: 'Draw & Guess',
     tagline: 'Sketch it. Guess it. Laugh about it.',
     description: 'One player draws a secret word on their phone while everyone else races to guess it.',
-    minPlayers: 3,
+    minPlayers: 2,
     maxPlayers: 30,
     duration: '5–15 min',
     instructions: [

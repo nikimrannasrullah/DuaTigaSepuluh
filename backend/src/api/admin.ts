@@ -281,7 +281,7 @@ export function adminRouter(rooms: RoomManager): Router {
   r.get('/words/export', async (_req, res) => {
     const words = await prisma.drawingWord.findMany({ orderBy: { word: 'asc' } });
     res.setHeader('Content-Disposition', 'attachment; filename="duatigasepuluh-drawing-words.json"');
-    res.json(words.map(({ word, difficulty, category, language, active }) => ({ word, difficulty, category, language, active })));
+    res.json(words.map(({ word, difficulty, category, hint, language, active }) => ({ word, difficulty, category, hint, language, active })));
   });
 
   r.post('/words/import', async (req, res) => {

@@ -30,10 +30,15 @@ export interface WordQuery {
   count: number;
 }
 
+export interface DrawingWordRecord {
+  word: string;
+  hint: string | null;
+}
+
 /** Abstraction over built-in game content so game modules can be tested without a database. */
 export interface ContentService {
   getQuestions(q: QuestionQuery): Promise<QuestionRecord[]>;
-  getDrawingWords(q: WordQuery): Promise<string[]>;
+  getDrawingWords(q: WordQuery): Promise<DrawingWordRecord[]>;
 }
 
 const choicesSchema = z.array(z.string().min(1)).min(2).max(6);
@@ -116,11 +121,12 @@ export class PrismaContentService implements ContentService {
     return out;
   }
 
-  async getDrawingWords(q: WordQuery): Promise<string[]> {
+  async getDrawingWords(q: WordQuery): Promise<DrawingWordRecord[]> {
     const where = { language: q.language, active: true, ...(q.difficulty !== 'mixed' ? { difficulty: q.difficulty } : {}) };
-    let rows = await prisma.drawingWord.findMany({ where, select: { word: true } });
-    if (rows.length < q.count) rows = await prisma.drawingWord.findMany({ where: { language: q.language, active: true }, select: { word: true } });
-    return shuffle(rows.map((r) => r.word)).slice(0, q.count);
+    const select = { word: true, hint: true } as const;
+    let rows = await prisma.drawingWord.findMany({ where, select });
+    if (rows.length < q.count) rows = await prisma.drawingWord.findMany({ where: { language: q.language, active: true }, select });
+    return shuffle(rows.map((r) => ({ word: r.word, hint: r.hint?.trim() || null }))).slice(0, q.count);
   }
 }
 
