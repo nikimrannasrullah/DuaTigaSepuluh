@@ -1,4 +1,4 @@
-import { Lightbulb } from 'lucide-react';
+import { Droplet, Lightbulb } from 'lucide-react';
 
 export function WordHint({ hint, large = false }: { hint: string[]; large?: boolean }) {
   if (hint.length === 0) return null;
@@ -27,6 +27,23 @@ export function WordClue({ clue, large = false }: { clue: string | null; large?:
         <span className="font-semibold text-ink">Hint: </span>
         {clue}
       </span>
+    </div>
+  );
+}
+
+/** Limited-ink meter: one drop per line the artist may still draw. */
+export function InkMeter({ limit, used, large = false }: { limit: number | null; used: number; large?: boolean }) {
+  if (limit === null) return null;
+  const left = Math.max(0, limit - used);
+  return (
+    <div className={`flex items-center justify-center gap-2 ${large ? 'text-lg' : 'text-sm'}`} data-testid="ink-meter" aria-label={`${left} of ${limit} lines left`}>
+      <span className="font-display font-bold text-cyan">Limited ink!</span>
+      <span className="flex gap-0.5">
+        {Array.from({ length: limit }, (_, i) => (
+          <Droplet key={i} className={`${large ? 'size-6' : 'size-4'} ${i < left ? 'fill-cyan text-cyan' : 'text-white/20'}`} />
+        ))}
+      </span>
+      <span className="text-muted">{left} line{left === 1 ? '' : 's'} left</span>
     </div>
   );
 }

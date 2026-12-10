@@ -101,7 +101,20 @@ export const GAME_CATALOG: GameMeta[] = [
       { key: 'turns', label: 'Drawing turns', type: 'number', min: 2, max: 30, step: 1, default: 6, help: 'Players take turns drawing in a fair rotation.' },
       { key: 'drawTime', label: 'Drawing time', type: 'number', min: 30, max: 150, step: 10, default: 80, unit: 's' },
       { key: 'difficulty', label: 'Word difficulty', type: 'select', options: DIFFICULTY_OPTIONS, default: 'mixed' },
+      { key: 'clue', label: 'Word clue', type: 'toggle', default: true, help: 'Show guessers a subtle clue about the word.' },
       { key: 'hints', label: 'Letter hints', type: 'toggle', default: true, help: 'Reveal letters as time runs down.' },
+      {
+        key: 'limitedInk',
+        label: 'Limited ink',
+        type: 'select',
+        options: [
+          { value: 'off', label: 'Off' },
+          { value: 'sometimes', label: 'Some turns' },
+          { value: 'always', label: 'Every turn' },
+        ],
+        default: 'sometimes',
+        help: 'Ink turns allow only a few lines, so every stroke counts.',
+      },
     ],
   },
   {

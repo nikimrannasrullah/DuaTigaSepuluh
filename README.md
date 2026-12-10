@@ -23,7 +23,7 @@ shell, the room system, and **one fully playable game from each collection**.
 | 🧠 Knowledge | **Brain Battle**: fast multiple-choice quiz, points for speed and streaks | ✅ Playable |
 | | Closest Wins: numeric guesses, nearest answer wins | Coming soon |
 | | Memory Rush: remember what you saw, answer before time runs out | Coming soon |
-| 🎨 Creative | **Draw & Guess**: one player draws on their phone, everyone else guesses with a subtle clue (2+ players) | ✅ Playable |
+| 🎨 Creative | **Draw & Guess**: one player draws on their phone, everyone else guesses with an optional subtle clue (2+ players). Twist: limited-ink turns allow only 5 lines | ✅ Playable |
 | | Caption Battle: write the funniest caption, then vote | Coming soon |
 | | Story Chain: build a story one sentence at a time | Coming soon |
 | ⚡ Arcade | **Reaction Rush**: wait for GO, tap first, don't jump the gun | ✅ Playable |

@@ -8,6 +8,10 @@ const isCoord = (n: unknown): n is number => Number.isInteger(n) && (n as number
  */
 export class DrawingBoard {
   strokes: Stroke[] = [];
+  /** Max strokes that may ever be started this turn (limited ink). Undo/clear never refund. */
+  strokeLimit: number | null = null;
+  /** Strokes started this turn, including ones later undone or cleared. */
+  strokesStarted = 0;
   private totalPoints = 0;
   private lastId = -1;
 
@@ -22,6 +26,8 @@ export class DrawingBoard {
         if (!BRUSH_SIZES.includes(op.size as number)) return null;
         if (!isCoord(op.x) || !isCoord(op.y)) return null;
         if (this.strokes.length >= DRAW_LIMITS.maxStrokes || this.totalPoints >= DRAW_LIMITS.maxTotalPoints) return null;
+        if (this.strokeLimit !== null && this.strokesStarted >= this.strokeLimit) return null;
+        this.strokesStarted++;
         const stroke: Stroke = { id: op.id as number, color: op.color, size: op.size as number, erase: op.erase === true, pts: [op.x, op.y] };
         this.lastId = stroke.id;
         this.strokes.push(stroke);
@@ -56,9 +62,11 @@ export class DrawingBoard {
     }
   }
 
-  reset(): void {
+  reset(strokeLimit: number | null = null): void {
     this.strokes = [];
     this.totalPoints = 0;
     this.lastId = -1;
+    this.strokesStarted = 0;
+    this.strokeLimit = strokeLimit;
   }
 }
