@@ -49,7 +49,7 @@ export function createSocketServer(httpServer: HttpServer, rooms: RoomManager): 
   });
 
   const createLimiter = new KeyedWindowLimiter(10, 60_000);
-  const joinLimiter = new KeyedWindowLimiter(40, 60_000);
+  const joinLimiter = new KeyedWindowLimiter(90, 60_000);
 
   io.on('connection', (socket: IOSocket) => {
     const forwarded = socket.handshake.headers['cf-connecting-ip'] ?? socket.handshake.headers['x-forwarded-for'];

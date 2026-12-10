@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fredoka';
+@import '@fontsource-variable/plus-jakarta-sans';
+
+/* DuaTigaSepuluh design tokens (spec §3). */
+@theme {
+  --font-display: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: #101225;
+  --color-bg-2: #191b35;
+  --color-card: #222541;
+  --color-elevated: #2c3050;
+  --color-ink: #f8fafc;
+  --color-muted: #a1a1b5;
+
+  --color-purple: #8b5cf6;
+  --color-violet: #a78bfa;
+  --color-cyan: #22d3ee;
+  --color-pink: #f472b6;
+  --color-yellow: #facc15;
+  --color-success: #22c55e;
+  --color-warning: #fb923c;
+  --color-error: #f87171;
+
+  --shadow-glow-purple: 0 0 0 1px rgb(139 92 246 / 0.35), 0 10px 40px -10px rgb(139 92 246 / 0.55);
+  --shadow-glow-pink: 0 0 0 1px rgb(244 114 182 / 0.35), 0 10px 40px -10px rgb(244 114 182 / 0.55);
+  --shadow-glow-cyan: 0 0 0 1px rgb(34 211 238 / 0.35), 0 10px 40px -10px rgb(34 211 238 / 0.55);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -16px rgb(0 0 0 / 0.6);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 1.6s ease-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(34 197 94 / 0.6); }
+  100% { box-shadow: 0 0 0 18px rgb(34 197 94 / 0); }
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    background-image:
+      radial-gradient(60rem 40rem at 10% -10%, rgb(139 92 246 / 0.16), transparent 60%),
+      radial-gradient(50rem 30rem at 110% 10%, rgb(34 211 238 / 0.10), transparent 60%),
+      radial-gradient(40rem 30rem at 50% 120%, rgb(244 114 182 / 0.10), transparent 60%);
+    background-attachment: fixed;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
+  button { cursor: pointer; touch-action: manipulation; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 2px; }
+  input, textarea, select { font-size: 16px; } /* prevents iOS zoom on focus */
+}
+
+@layer components {
+  .card { @apply rounded-3xl bg-card/90 border border-white/5; box-shadow: var(--shadow-card); }
+  .card-elevated { @apply rounded-3xl bg-elevated border border-white/10; box-shadow: var(--shadow-card); }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold; }
+  .input {
+    @apply w-full rounded-2xl bg-bg-2 border border-white/10 px-4 py-3 text-ink placeholder:text-muted/70 outline-none transition;
+    @apply focus:border-violet focus:ring-4 focus:ring-purple/25;
+  }
+  .label { @apply text-xs font-semibold uppercase tracking-wider text-muted; }
+  .no-select { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
