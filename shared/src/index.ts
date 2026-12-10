@@ -6,3 +6,8 @@ export * from './validation';
 export * from './games/brain-battle';
 export * from './games/draw-and-guess';
 export * from './games/reaction-rush';
+export * from './games/closest-wins';
+export * from './games/memory-rush';
+export * from './games/tap-frenzy';
+export * from './games/pattern-memory';
+export * from './games/write-vote';

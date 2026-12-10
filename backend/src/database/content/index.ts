@@ -5,6 +5,8 @@ import type { QuestionInput } from '../../api/schemas';
 
 export { DRAWING_WORDS } from './drawing-words';
 export { DRAWING_HINTS } from './drawing-hints';
+export { ESTIMATION_QUESTIONS } from './estimation-questions';
+export { CAPTION_SCENES, STORY_STARTERS } from './creative-prompts';
 
 const DIFF = { e: 'easy', m: 'medium', h: 'hard' } as const;
 
