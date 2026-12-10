@@ -48,6 +48,7 @@ export const THEMES: Record<CollectionId, CollectionTheme> = {
 
 /** Display string for recommended players. */
 export function playersLabel(min: number, max: number, gameId?: string): string {
-  const rec = gameId === 'draw-and-guess' ? 3 : Math.max(2, min);
+  void gameId;
+  const rec = Math.max(2, min);
   return `${rec}–${max} players`;
 }

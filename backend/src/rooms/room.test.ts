@@ -112,9 +112,8 @@ describe('Room game lifecycle', () => {
   it('refuses to start a game below its minimum player count', () => {
     const { room } = makeRoom();
     room.join('A', 's1');
-    room.join('B', 's2');
     room.selectGame('draw-and-guess', {});
-    expect(room.startGame()).toEqual({ ok: false, error: expect.stringContaining('at least 3') });
+    expect(room.startGame()).toEqual({ ok: false, error: expect.stringContaining('at least 2') });
   });
 
   it('ignores unknown games', () => {
@@ -144,5 +143,23 @@ describe('RoomManager', () => {
     expect(mgr.count()).toBe(0);
     const r = mgr.create()!;
     expect(mgr.get(r.code.toLowerCase())).toBe(r);
+  });
+});
+
+describe('Room leader', () => {
+  it('is the first connected player, passes on while they are away and returns when they reconnect', () => {
+    const { room } = makeRoom();
+    expect(room.snapshot().leaderId).toBeNull();
+    const a = room.join('Aina', 'sa');
+    const b = room.join('Badrul', 'sb');
+    if (!a.ok || !b.ok) throw new Error('join failed');
+    expect(room.snapshot().leaderId).toBe(a.player.id);
+    expect(room.isLeader(b.player.id)).toBe(false);
+    room.playerDisconnected('sa');
+    expect(room.snapshot().leaderId).toBe(b.player.id);
+    room.resume(a.player, 'sa2');
+    expect(room.snapshot().leaderId).toBe(a.player.id);
+    room.removePlayer(a.player.id, 'left');
+    expect(room.snapshot().leaderId).toBe(b.player.id);
   });
 });

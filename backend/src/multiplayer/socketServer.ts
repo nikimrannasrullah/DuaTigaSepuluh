@@ -97,6 +97,14 @@ export function createSocketServer(httpServer: HttpServer, rooms: RoomManager): 
       return p && p.socketId === socket.id ? { room, playerId: p.id } : null;
     };
 
+    /** The host screen, or the room leader's phone, may run the room (choose, start, skip, play again). */
+    const controlRoom = (): Room | null => {
+      const host = hostRoom();
+      if (host) return host;
+      const pr = playerRoom();
+      return pr && pr.room.isLeader(pr.playerId) ? pr.room : null;
+    };
+
     const leaveCurrent = () => {
       if (socket.data.roomCode) socket.leave(channel(socket.data.roomCode));
       socket.data.role = null;
@@ -157,38 +165,39 @@ export function createSocketServer(httpServer: HttpServer, rooms: RoomManager): 
     });
 
     on('host:selectGame', schemas.select, (d, ack) => {
-      const room = hostRoom();
+      const room = controlRoom();
       if (!room) return ack({ ok: false, error: 'Not the host.' });
       ack(room.selectGame(d.gameId, d.settings));
     });
 
     on('host:startGame', null, (_d, ack) => {
-      const room = hostRoom();
+      const room = controlRoom();
       if (!room) return ack({ ok: false, error: 'Not the host.' });
       ack(room.startGame());
     });
 
     on('host:skipIntro', null, (_d, ack) => {
-      const room = hostRoom();
+      const room = controlRoom();
       if (!room) return ack({ ok: false, error: 'Not the host.' });
       ack(room.skipIntro());
     });
 
     on('host:kick', schemas.kick, (d, ack) => {
-      const room = hostRoom();
+      const room = controlRoom();
       if (!room) return ack({ ok: false, error: 'Not the host.' });
+      if (socket.data.role === 'player' && d.playerId === socket.data.playerId) return ack({ ok: false, error: 'Use Leave room instead.' });
       ack(room.removePlayer(d.playerId, 'kicked') ? { ok: true } : { ok: false, error: 'Player not found.' });
     });
 
     on('host:backToSelection', null, (_d, ack) => {
-      const room = hostRoom();
+      const room = controlRoom();
       if (!room) return ack({ ok: false, error: 'Not the host.' });
       room.backToSelection();
       ack({ ok: true });
     });
 
     on('host:restartGame', null, (_d, ack) => {
-      const room = hostRoom();
+      const room = controlRoom();
       if (!room) return ack({ ok: false, error: 'Not the host.' });
       ack(room.restartGame());
     });
@@ -201,7 +210,7 @@ export function createSocketServer(httpServer: HttpServer, rooms: RoomManager): 
     });
 
     on('host:gameAction', schemas.action, (d, ack) => {
-      const room = hostRoom();
+      const room = controlRoom();
       if (!room) return ack({ ok: false, error: 'Not the host.' });
       room.handleHostAction(d.type, d.payload);
       ack({ ok: true });

@@ -9,13 +9,16 @@ interface Word {
   id: number;
   word: string;
   difficulty: 'easy' | 'medium' | 'hard';
+  category: string | null;
+  hint: string | null;
+  language: string;
   active: boolean;
 }
 
 export function WordsAdmin() {
   const [words, setWords] = useState<Word[] | null>(null);
   const [search, setSearch] = useState('');
-  const [draft, setDraft] = useState({ word: '', difficulty: 'easy' as Word['difficulty'] });
+  const [draft, setDraft] = useState({ word: '', hint: '', difficulty: 'easy' as Word['difficulty'] });
   const [error, setError] = useState<string | null>(null);
   const load = () => api<{ words: Word[] }>(`/api/admin/words?search=${encodeURIComponent(search)}`).then((r) => setWords(r.words)).catch((e) => setError(e.message));
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -40,10 +43,11 @@ export function WordsAdmin() {
           onSubmit={(e) => {
             e.preventDefault();
             if (!draft.word.trim()) return;
-            void act(() => api('/api/admin/words', { method: 'POST', json: { ...draft, language: 'en', active: true } })).then(() => setDraft({ ...draft, word: '' }));
+            void act(() => api('/api/admin/words', { method: 'POST', json: { ...draft, language: 'en', active: true } })).then(() => setDraft({ ...draft, word: '', hint: '' }));
           }}
         >
           <input className="input w-48" placeholder="New word" value={draft.word} onChange={(e) => setDraft({ ...draft, word: e.target.value })} maxLength={40} />
+          <input className="input w-64" placeholder="Subtle hint (optional)" value={draft.hint} onChange={(e) => setDraft({ ...draft, hint: e.target.value })} maxLength={80} />
           <select className="input w-32 py-2.5" value={draft.difficulty} onChange={(e) => setDraft({ ...draft, difficulty: e.target.value as Word['difficulty'] })}>
             <option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
           </select>
@@ -60,21 +64,34 @@ export function WordsAdmin() {
       ) : (
         <div className="card p-4">
           <div className="mb-3 text-sm text-muted">{words.length} words</div>
-          <div className="flex flex-wrap gap-2">
+          <div className="mb-3 text-xs text-muted">Hints are shown to guessers while someone draws. Keep them subtle and never include the word. Click a hint to edit it.</div>
+          <ul className="divide-y divide-white/5">
             {words.map((w) => (
-              <span key={w.id} className={`chip bg-white/5 ${w.active ? '' : 'opacity-50'}`}>
-                <span className={w.difficulty === 'easy' ? 'text-success' : w.difficulty === 'medium' ? 'text-warning' : 'text-error'}>●</span>
-                {w.word}
+              <li key={w.id} className={`flex items-center gap-3 py-1.5 ${w.active ? '' : 'opacity-50'}`}>
+                <span className={w.difficulty === 'easy' ? 'text-success' : w.difficulty === 'medium' ? 'text-warning' : 'text-error'} title={w.difficulty}>●</span>
+                <span className="w-40 shrink-0 truncate font-semibold">{w.word}</span>
+                <input
+                  className="min-w-0 flex-1 rounded-lg bg-transparent px-2 py-1 text-sm text-muted outline-none hover:bg-white/5 focus:bg-white/5 focus:text-ink"
+                  defaultValue={w.hint ?? ''}
+                  placeholder="Add a hint…"
+                  maxLength={80}
+                  aria-label={`Hint for ${w.word}`}
+                  onBlur={(e) => {
+                    const hint = e.target.value.trim();
+                    if (hint === (w.hint ?? '')) return;
+                    void act(() => api(`/api/admin/words/${w.id}`, { method: 'PUT', json: { word: w.word, difficulty: w.difficulty, category: w.category, hint: hint || null, language: w.language, active: w.active } }));
+                  }}
+                />
                 <button
                   onClick={() => window.confirm(`Delete “${w.word}”?`) && act(() => api(`/api/admin/words/${w.id}`, { method: 'DELETE' }))}
-                  className="ml-1 rounded p-0.5 text-muted hover:text-error"
+                  className="rounded p-1 text-muted hover:text-error"
                   aria-label={`Delete ${w.word}`}
                 >
-                  <Trash2 className="size-3.5" />
+                  <Trash2 className="size-4" />
                 </button>
-              </span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       )}
     </div>

@@ -47,6 +47,8 @@ export interface DrawGuessHostView {
   drawerColor: string;
   /** Masked word, e.g. ["_", "_", " ", "a", "_"]. */
   hint: string[];
+  /** Subtle clue about the word (null before a word is chosen or when hints are off). */
+  clue: string | null;
   deadline: number | null;
   drawTime: number;
   /** Increments with every applied drawing batch. If a client's copy differs it asks for a full resync. */
@@ -73,6 +75,7 @@ export interface DrawGuessPlayerView {
   /** Drawer during drawing, everyone in reveal. */
   word: string | null;
   hint: string[];
+  clue: string | null;
   deadline: number | null;
   /** Guessers mirror the drawing on their phone (for remote play); see drawingVersion on the host view. */
   drawingVersion: number;

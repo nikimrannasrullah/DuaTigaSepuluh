@@ -8,7 +8,7 @@ import { Button } from '../../../components/Button';
 import { getAudio } from '../../../audio/AudioManager';
 import { DrawingSurface } from './surface';
 import { useDrawingSync } from './useDrawingSync';
-import { WordHint } from './Hint';
+import { WordClue, WordHint } from './Hint';
 
 const FLUSH_MS = 50;
 
@@ -256,6 +256,7 @@ function GuesserPad({ view, send, offset, onEvent, room }: ControllerProps<DrawG
     <div className="flex flex-1 flex-col gap-3 p-3">
       <TimerBar deadline={view.deadline} total={drawTime} offset={offset} color="#F472B6" />
       <WordHint hint={view.hint} />
+      <WordClue clue={view.clue} />
       <div className="mx-auto aspect-square w-full max-w-[min(100%,34vh)] overflow-hidden rounded-2xl border-2 border-white/10">
         <canvas ref={canvasRef} className="size-full" />
       </div>

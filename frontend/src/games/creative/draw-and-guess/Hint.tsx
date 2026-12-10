@@ -1,3 +1,5 @@
+import { Lightbulb } from 'lucide-react';
+
 export function WordHint({ hint, large = false }: { hint: string[]; large?: boolean }) {
   if (hint.length === 0) return null;
   return (
@@ -11,6 +13,20 @@ export function WordHint({ hint, large = false }: { hint: string[]; large?: bool
           </span>
         ),
       )}
+    </div>
+  );
+}
+
+/** The subtle clue about the word, shown to guessers and on the big screen. */
+export function WordClue({ clue, large = false }: { clue: string | null; large?: boolean }) {
+  if (!clue) return null;
+  return (
+    <div className={`flex items-center justify-center gap-2 text-center text-muted ${large ? 'text-xl' : 'text-sm'}`} data-testid="word-clue">
+      <Lightbulb className={`shrink-0 text-yellow ${large ? 'size-6' : 'size-4'}`} aria-hidden />
+      <span>
+        <span className="font-semibold text-ink">Hint: </span>
+        {clue}
+      </span>
     </div>
   );
 }

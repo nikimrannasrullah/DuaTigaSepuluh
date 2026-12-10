@@ -7,7 +7,7 @@ import { config } from '../config.js';
 import { prisma } from './client.js';
 import { hashPassword } from '../auth/password.js';
 import { questionInput } from '../api/schemas.js';
-import { builtInQuestions, DRAWING_WORDS } from './content/index.js';
+import { builtInQuestions, DRAWING_HINTS, DRAWING_WORDS } from './content/index.js';
 
 /** Every planned game, including those not implemented yet (they stay hidden from players until implemented). */
 const ALL_GAMES: { id: string; collection: string; name: string; description: string }[] = [
@@ -92,8 +92,12 @@ async function main() {
       await prisma.drawingWord.upsert({
         where: { word_language: { word, language: 'en' } },
         update: {},
-        create: { word, difficulty, language: 'en' },
+        create: { word, difficulty, language: 'en', hint: DRAWING_HINTS[word] ?? null },
       });
+      // Fill in clues for databases seeded before hints existed, without touching clues an admin wrote.
+      if (DRAWING_HINTS[word]) {
+        await prisma.drawingWord.updateMany({ where: { word, language: 'en', hint: null }, data: { hint: DRAWING_HINTS[word] } });
+      }
     }
   }
 

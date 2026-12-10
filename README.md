@@ -23,7 +23,7 @@ shell, the room system, and **one fully playable game from each collection**.
 | 🧠 Knowledge | **Brain Battle**: fast multiple-choice quiz, points for speed and streaks | ✅ Playable |
 | | Closest Wins: numeric guesses, nearest answer wins | Coming soon |
 | | Memory Rush: remember what you saw, answer before time runs out | Coming soon |
-| 🎨 Creative | **Draw & Guess**: one player draws on their phone, everyone else guesses | ✅ Playable |
+| 🎨 Creative | **Draw & Guess**: one player draws on their phone, everyone else guesses with a subtle clue (2+ players) | ✅ Playable |
 | | Caption Battle: write the funniest caption, then vote | Coming soon |
 | | Story Chain: build a story one sentence at a time | Coming soon |
 | ⚡ Arcade | **Reaction Rush**: wait for GO, tap first, don't jump the gun | ✅ Playable |
@@ -51,6 +51,9 @@ Games that are not built yet are shown as "Coming soon" and cannot be started.
 
 - **Rooms**: four-letter codes (no look-alike characters, offensive words filtered), QR code join, up to 30 players,
   duplicate nickname protection, kick, room lock while a game runs, and automatic cleanup of abandoned rooms.
+- **Room leader**: the first player to join gets a crown and can run the room from their phone: pick a game, change
+  its settings, start, skip the intro or a round, play again, or go back to the game list. The host screen keeps all
+  its controls too. If the leader drops out, the next player takes over until they reconnect.
 - **Reconnects**: a player who locks their phone or loses Wi-Fi rejoins with the same name and score. The host can
   refresh the host screen and pick up the same room (a grace period keeps the room alive meanwhile).
 - **Game flow**: lobby → choose a game and its settings → animated intro (skippable) → countdown → play →
@@ -60,7 +63,7 @@ Games that are not built yet are shown as "Coming soon" and cannot be started.
 - **Original audio**: every sound effect and every music track is generated in the browser with the Web Audio API.
   No recorded music, no copyrighted melodies, nothing loaded from the internet. Each collection has its own soundtrack
   and the music crossfades when the host moves from one collection to another, without overlapping tracks.
-- **Content**: 300 quiz questions in 12 categories and 198 drawing words, all original, stored in SQLite and editable
+- **Content**: 300 quiz questions in 12 categories and 198 drawing words with a subtle clue each, all original, stored in SQLite and editable
   from the admin dashboard.
 - **Admin dashboard** at `/admin`: password-protected; shows live rooms and stats, turns games on or off, and manages
   questions and drawing words (add, edit, disable, JSON import and export).
@@ -174,7 +177,7 @@ comments. Never commit your real `.env`; it is ignored by git.
 | `HOST` | `0.0.0.0` | Interface to bind. `0.0.0.0` makes it reachable from phones on the LAN. |
 | `NODE_ENV` | `development` | Set to `production` for real use (enables stricter checks and caching). |
 | `DATABASE_URL` | `file:<repo>/data/duatigasepuluh.db` | SQLite database location. Docker sets `file:/app/data/duatigasepuluh.db`. |
-| `PUBLIC_URL` | empty | Public address when playing over the internet. Used for QR codes and allowed origins. |
+| `PUBLIC_URL` | empty | Public address when playing over the internet, including `https://`. Used for QR codes and allowed origins. A bare domain gets `https://` added, with a warning in the log. |
 | `LAN_HOST` | auto-detected | LAN IP shown in join links. Required in Docker. |
 | `ALLOWED_ORIGINS` | empty | Extra comma-separated origins allowed to use the API and sockets. |
 | `TRUST_PROXY` | off | Number of proxies in front of the app (1 behind Cloudflare Tunnel). |
@@ -212,7 +215,7 @@ Go to `/admin` and sign in with the account from `ADMIN_USERNAME` / `ADMIN_PASSW
 
 - see live rooms, player counts and recent game sessions;
 - enable or disable games;
-- add, edit, disable, import and export quiz questions and drawing words.
+- add, edit, disable, import and export quiz questions and drawing words, and edit each word's hint.
 
 Admin routes are protected by a signed, http-only session cookie and are rate limited. Players never see admin
 controls, and the admin API rejects requests without a valid session.

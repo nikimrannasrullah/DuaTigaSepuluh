@@ -30,11 +30,15 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
     await p.goto(`${BASE}/play/${code}`);
     await p.getByTestId('join-nickname').fill(n);
     await p.getByTestId('join-submit').click();
-    await p.getByText("You're in!").waitFor();
+    // The first player becomes the room leader and gets the game picker on their phone.
+    if (phones.length === 0) await p.getByTestId('leader-lobby').waitFor();
+    else await p.getByText("You're in!").waitFor();
     phones.push(p);
   }
   await host.getByTestId('player-count').getByText('3 / 30').waitFor();
   log('3 players joined');
+  if (!(await phones[1].getByText('Aina (room leader)').isVisible())) throw new Error('leader not shown to other players');
+  if (await phones[1].getByTestId('leader-lobby').isVisible()) throw new Error('non-leader sees leader controls');
   // Duplicate nickname rejected
   {
     const ctx = await browser.newContext({ ...devices['iPhone 13'] });
@@ -138,6 +142,11 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
     await drawer.mouse.move(cx + r / 3, cy - r / 4); await drawer.mouse.down(); await drawer.mouse.move(cx + r / 3 + 2, cy - r / 4 + 30, { steps: 5 }); await drawer.mouse.up();
     await drawer.waitForTimeout(500);
     const guessers = phones.filter((p) => p !== drawer);
+    // Guessers and the big screen get a subtle clue that never contains the word.
+    const clue = (await guessers[0].getByTestId('word-clue').innerText()).trim();
+    if (!clue || clue.toLowerCase().includes(word.toLowerCase())) throw new Error('bad clue: ' + clue);
+    await host.getByTestId('word-clue').waitFor();
+    if (turn === 1) log('clue shown:', clue);
     await guessers[0].getByTestId('guess-input').fill('definitely wrong');
     await guessers[0].getByTestId('guess-submit').click();
     await host.waitForTimeout(400);
@@ -162,14 +171,20 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
   await host.screenshot({ path: `${shots}/16-dg-results.png` });
   log('draw & guess finished');
 
-  // ---------------- Reaction Rush
+  // ---------------- Reaction Rush, run from the room leader's phone
+  const leader = phones[0];
+  await leader.getByTestId('leader-play-again').waitFor();
   await host.getByTestId('back-to-selection').click();
-  await host.getByRole('tab', { name: 'Arcade' }).click();
-  await host.getByTestId('pick-reaction-rush').click();
+  await leader.getByTestId('leader-lobby').waitFor();
+  await leader.getByRole('tab', { name: 'Arcade' }).click();
+  await leader.getByTestId('leader-pick-reaction-rush').click();
+  await host.getByTestId('pick-reaction-rush').waitFor(); // host screen follows the leader's pick
   await setMin('Rounds');
   await host.waitForTimeout(300);
-  await host.getByTestId('start-game').click();
-  await host.getByTestId('skip-intro').click();
+  await leader.screenshot({ path: `${shots}/16b-phone-leader-lobby.png` });
+  await leader.getByTestId('leader-start').click();
+  await leader.getByTestId('leader-skip-intro').click();
+  log('reaction rush started from the leader phone');
   for (let round = 1; round <= 3; round++) {
     await host.getByTestId('rr-wait').waitFor({ timeout: 20000 });
     if (round === 1) {

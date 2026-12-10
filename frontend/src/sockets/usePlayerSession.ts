@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { RoomSnapshot } from '@dts/shared';
+import type { GameId, GameSettings, RoomSnapshot } from '@dts/shared';
 import { normalizeRoomCode } from '@dts/shared';
 import { createSocket, emitAck, type AckResult, type GameSocket } from './socket';
 import { EventHub } from './events';
@@ -100,6 +100,24 @@ export function usePlayerSession(initialCode: string) {
     setView(null);
   }, []);
 
+  /** Room controls for the leader (first player to join). The server checks leadership on every call. */
+  const leader = useMemo(() => {
+    const call = (event: Parameters<typeof emitAck>[1], payload: unknown = {}): Promise<AckResult> => {
+      const socket = socketRef.current;
+      return socket ? emitAck(socket, event, payload) : Promise.resolve({ ok: false, error: 'Not connected.' });
+    };
+    return {
+      selectGame: (gameId: GameId | null, settings?: GameSettings) => call('host:selectGame', { gameId, settings }),
+      startGame: () => call('host:startGame'),
+      skipIntro: () => call('host:skipIntro'),
+      kick: (id: string) => call('host:kick', { playerId: id }),
+      restartGame: () => call('host:restartGame'),
+      backToSelection: () => call('host:backToSelection'),
+      gameAction: (type: string) => call('host:gameAction', { type }),
+    };
+  }, []);
+
   const me = room?.players.find((p) => p.id === playerId) ?? null;
-  return { code, status, room, view, me, playerId, connected, endReason, join, send, sendFast, leave, onEvent: hub.on, setStatus };
+  const isLeader = !!room && !!playerId && room.leaderId === playerId;
+  return { code, status, room, view, me, playerId, connected, endReason, join, send, sendFast, leave, onEvent: hub.on, setStatus, isLeader, leader };
 }

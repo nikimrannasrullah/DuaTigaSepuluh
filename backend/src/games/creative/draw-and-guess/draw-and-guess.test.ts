@@ -3,6 +3,7 @@ import { flush, makeRoom, startGame } from '../../../../test/helpers.js';
 import { DrawingBoard } from './drawing.js';
 import { compareGuess, drawerScore, guesserScore, maskWord } from './scoring.js';
 import { CHOOSE_MS, LEADERBOARD_MS, REVEAL_MS } from './index.js';
+import { DRAWING_HINTS, DRAWING_WORDS } from '../../../database/content/index.js';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -67,6 +68,9 @@ describe('Draw & Guess game flow', () => {
     const word = transport.last(drawer.socketId!, 'game:player').word;
     expect(word).toBeTruthy();
     expect(transport.last(guessers[0].socketId!, 'game:player').word).toBeNull();
+    // Guessers and the big screen get the subtle clue, never the word.
+    expect(host.clue).toBe(`clue for ${word.length} letters`);
+    expect(transport.last(guessers[0].socketId!, 'game:player').clue).toBe(host.clue);
 
     // Non-drawers cannot draw; drawer strokes are forwarded to host and guessers.
     room.handleInput(guessers[0].id, 'draw', { ops: [{ op: 'begin', id: 1, color: '#101225', size: 10, erase: false, x: 1, y: 1 }] });
@@ -110,5 +114,43 @@ describe('Draw & Guess game flow', () => {
     expect(host.turn).toBe(3);
     const drawers = new Set([drawer.id, ...transport.all('host-socket', 'game:host').map((v: any) => v.drawerId)]);
     expect(drawers.size).toBe(3); // each player drew once
+  });
+});
+
+describe('Draw & Guess with two players', () => {
+  it('starts with two players: one draws, the other guesses', async () => {
+    const { room, transport } = makeRoom();
+    const [a, b] = ['A', 'B'].map((n, i) => room.join(n, `s${i}`)).map((r) => (r.ok ? r.player : null)!);
+    await startGame(room, vi, 'draw-and-guess', { turns: 2, drawTime: 30, hints: true });
+    let host = transport.last('host-socket', 'game:host');
+    const drawer = host.drawerId === a.id ? a : b;
+    const guesser = drawer === a ? b : a;
+    room.handleInput(drawer.id, 'choose', { index: 0 });
+    await flush();
+    const word = transport.last(drawer.socketId!, 'game:player').word;
+    room.handleInput(guesser.id, 'guess', { text: word });
+    await flush();
+    host = transport.last('host-socket', 'game:host');
+    expect(host.phase).toBe('reveal');
+    expect(room.scores.get(guesser.id)).toBeGreaterThan(0);
+    expect(room.scores.get(drawer.id)).toBeGreaterThan(0);
+  });
+  it('refuses to start with one player', () => {
+    const { room } = makeRoom();
+    room.join('Solo', 's0');
+    room.selectGame('draw-and-guess', {});
+    expect(room.startGame()).toMatchObject({ ok: false });
+  });
+});
+
+describe('Built-in drawing clues', () => {
+  it('has a clue for every word that does not give the word away', () => {
+    const all = Object.values(DRAWING_WORDS).flat();
+    for (const w of all) {
+      const clue = DRAWING_HINTS[w];
+      expect(clue, w).toBeTruthy();
+      expect(clue.toLowerCase(), w).not.toContain(w.toLowerCase());
+      for (const part of w.split(' ').filter((x) => x.length > 3)) expect(clue.toLowerCase(), w).not.toContain(part.toLowerCase());
+    }
   });
 });

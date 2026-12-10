@@ -123,6 +123,21 @@ export class Room {
     return n;
   }
 
+  /**
+   * The room leader: the earliest-joined player who is still connected. The leader can run the room from their
+   * phone (pick and start games, skip, play again) alongside the host screen. If they drop out, the next player
+   * takes over, and they get it back when they reconnect.
+   */
+  leaderId(): string | null {
+    let best: PlayerRecord | null = null;
+    for (const p of this.players.values()) if (p.connected && (!best || p.joinedAt < best.joinedAt)) best = p;
+    return best?.id ?? null;
+  }
+
+  isLeader(playerId: string): boolean {
+    return this.leaderId() === playerId;
+  }
+
   getPlayer(id: string): PlayerRecord | undefined {
     return this.players.get(id);
   }
@@ -495,6 +510,7 @@ export class Room {
       hostConnected: this.hostConnected,
       maxPlayers: this.deps.maxPlayers,
       players,
+      leaderId: this.leaderId(),
       selectedGame: this.selectedGame,
       introEndsAt: this.introEndsAt,
       countdownEndsAt: this.countdownEndsAt,

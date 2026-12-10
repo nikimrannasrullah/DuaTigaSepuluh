@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Hourglass, LogOut, Trophy, UserX } from 'lucide-react';
+import { Crown, Hourglass, LogOut, Trophy, UserX } from 'lucide-react';
 import { getGameMeta } from '@dts/shared';
 import { usePlayerSession } from '../sockets/usePlayerSession';
 import { useRemaining, useServerOffset } from '../hooks/useServerClock';
@@ -13,6 +13,7 @@ import { SoundButton } from '../components/SoundSettings';
 import { THEMES } from '../collections/themes';
 import { getAudio } from '../audio/AudioManager';
 import { JoinForm } from './JoinForm';
+import { LeaderBadge, LeaderFinishedActions, LeaderLobby, LeaderMenu } from './LeaderControls';
 
 /** The phone controller. The controller UI itself comes from the selected game module. */
 export function PlayApp() {
@@ -21,6 +22,7 @@ export function PlayApp() {
   const offset = useServerOffset(s.room?.serverNow ?? (s.view as { serverNow?: number } | null)?.serverNow);
   const audio = getAudio('controller');
   const prevStatus = useRef<string | undefined>(undefined);
+  const [leaderMenu, setLeaderMenu] = useState(false);
 
   useEffect(() => {
     const st = s.room?.status;
@@ -54,6 +56,8 @@ export function PlayApp() {
   const UI = meta ? GAME_UI[meta.id] : undefined;
   const t = meta ? THEMES[meta.collection] : null;
   const myEntry = room.results?.leaderboard.find((e) => e.playerId === me.id);
+  const leaderName = room.players.find((p) => p.id === room.leaderId)?.nickname;
+  const inLobby = room.status === 'WAITING_FOR_PLAYERS' || room.status === 'GAME_SELECTION';
 
   return (
     <div className="flex min-h-full flex-col no-select">
@@ -72,17 +76,24 @@ export function PlayApp() {
             <div className="font-display text-xl font-bold tabular-nums">{me.score.toLocaleString()}</div>
           </div>
         )}
+        {s.isLeader && !inLobby && room.status !== 'GAME_FINISHED' && (
+          <button onClick={() => setLeaderMenu(true)} className="rounded-xl p-2 text-yellow hover:bg-white/5" aria-label="Room leader menu" data-testid="leader-menu">
+            <Crown className="size-5" />
+          </button>
+        )}
         <SoundButton role="controller" className="px-2" />
       </header>
+      <LeaderMenu open={leaderMenu} onClose={() => setLeaderMenu(false)} status={room.status} actions={s.leader} />
 
       <main className="flex flex-1 flex-col">
         <AnimatePresence mode="wait">
           <motion.div key={room.status} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col">
-            {(room.status === 'WAITING_FOR_PLAYERS' || room.status === 'GAME_SELECTION') && (
+            {inLobby && s.isLeader && <LeaderLobby room={room} myId={me.id} actions={s.leader} />}
+            {inLobby && !s.isLeader && (
               <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
                 <Hourglass className="size-12 animate-pulse text-violet" />
                 <h1 className="mt-5 text-3xl font-bold">You're in!</h1>
-                <p className="mt-2 text-lg text-muted">Waiting for the host to start{meta ? ` ${meta.name}` : ''}…</p>
+                <p className="mt-2 text-lg text-muted">Waiting for {leaderName ? `${leaderName} (room leader)` : 'the host'} to start{meta ? ` ${meta.name}` : ''}…</p>
                 <p className="mt-8 text-sm text-muted">{room.players.length} player{room.players.length === 1 ? '' : 's'} in the room</p>
                 <button onClick={s.leave} className="mt-10 inline-flex items-center gap-1.5 text-sm text-muted underline-offset-4 hover:underline">
                   <LogOut className="size-4" /> Leave room
@@ -102,6 +113,11 @@ export function PlayApp() {
                   ))}
                 </ol>
                 <p className="mt-5 text-sm text-muted"><span className="font-semibold text-ink">Controls: </span>{meta.controls}</p>
+                {s.isLeader && (
+                  <Button className="mt-6" variant="secondary" audioRole="controller" onClick={() => void s.leader.skipIntro()} data-testid="leader-skip-intro">
+                    Skip intro
+                  </Button>
+                )}
               </div>
             )}
             {room.status === 'GAME_STARTING' && <PhoneCountdown endsAt={room.countdownEndsAt} offset={offset} />}
@@ -112,7 +128,14 @@ export function PlayApp() {
                 <div className="mt-4 label">You finished</div>
                 <div className="font-display text-7xl font-bold">#{myEntry?.rank ?? '–'}</div>
                 <div className="mt-1 text-xl text-muted">{(myEntry?.score ?? 0).toLocaleString()} points</div>
-                <p className="mt-10 text-muted">Look at the big screen! Waiting for the host…</p>
+                {s.isLeader ? (
+                  <>
+                    <div className="mt-8"><LeaderBadge /></div>
+                    <LeaderFinishedActions actions={s.leader} />
+                  </>
+                ) : (
+                  <p className="mt-10 text-muted">Look at the big screen! Waiting for {leaderName ?? 'the host'}…</p>
+                )}
               </div>
             )}
           </motion.div>

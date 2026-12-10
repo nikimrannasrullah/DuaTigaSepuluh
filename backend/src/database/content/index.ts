@@ -4,6 +4,7 @@ import type { QuestionRow } from './types';
 import type { QuestionInput } from '../../api/schemas';
 
 export { DRAWING_WORDS } from './drawing-words';
+export { DRAWING_HINTS } from './drawing-hints';
 
 const DIFF = { e: 'easy', m: 'medium', h: 'hard' } as const;
 

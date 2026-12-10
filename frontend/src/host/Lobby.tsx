@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Clock, Play, Settings2, UserX, Users, WifiOff } from 'lucide-react';
+import { Check, Clock, Crown, Play, Settings2, UserX, Users, WifiOff } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { COLLECTIONS, COLLECTION_ORDER, type CollectionId, type GameId, type GameSettings, type RoomSnapshot } from '@dts/shared';
 import { QRCode } from '../components/QRCode';
@@ -50,6 +50,10 @@ export function Lobby({ room, error, preselect, actions }: Props) {
   const [tab, setTab] = useState<CollectionId>(selectedMeta?.collection ?? 'knowledge');
   const [starting, setStarting] = useState(false);
   const connected = room.players.filter((p) => p.connected).length;
+  // Follow the selection when the room leader picks a game from their phone.
+  useEffect(() => {
+    if (selectedMeta) setTab(selectedMeta.collection);
+  }, [selectedMeta?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (preselect && !selected) {
@@ -94,6 +98,11 @@ export function Lobby({ room, error, preselect, actions }: Props) {
               {room.players.length} / {room.maxPlayers}
             </span>
           </div>
+          {room.leaderId && (
+            <p className="-mt-2 mb-3 flex items-center gap-1.5 text-sm text-muted">
+              <Crown className="size-4 text-yellow" /> {room.players.find((p) => p.id === room.leaderId)?.nickname} is the room leader and can also choose and start games from their phone.
+            </p>
+          )}
           {room.players.length === 0 ? (
             <div className="rounded-2xl border-2 border-dashed border-white/10 py-10 text-center text-muted">Waiting for players to join…</div>
           ) : (
@@ -111,6 +120,7 @@ export function Lobby({ room, error, preselect, actions }: Props) {
                   >
                     <Avatar name={p.nickname} color={p.color} size={36} dim={!p.connected} />
                     <span className={`flex-1 truncate font-semibold ${p.connected ? '' : 'text-muted'}`}>{p.nickname}</span>
+                    {p.id === room.leaderId && <Crown className="size-4 text-yellow" aria-label="room leader" />}
                     {!p.connected && <WifiOff className="size-4 text-warning" aria-label="disconnected" />}
                     <button
                       onClick={() => actions.kick(p.id)}
