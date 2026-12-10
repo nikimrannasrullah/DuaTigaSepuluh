@@ -63,7 +63,7 @@ export function buildChallenge(kind: MemoryChallengeKind, n: number, random: () 
     const items = shuffle([...Array.from({ length: k }, () => target), ...others], random).map(plain);
     const lo = Math.max(1, k - 1 - Math.floor(random() * 2));
     const nums = [lo, lo + 1, lo + 2, lo + 3];
-    return { kind, items, question: `How many ${target.symbol} ${target.name.toLowerCase()} were there?`, choices: nums.map(String), correctIndex: nums.indexOf(k) };
+    return { kind, items, question: `How many ${target.symbol} were there?`, choices: nums.map(String), correctIndex: nums.indexOf(k) };
   }
   if (kind === 'order') {
     const seq = pool.slice(0, Math.max(4, n));

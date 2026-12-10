@@ -15,22 +15,21 @@ DuaTigaSepuluh runs on a laptop, PC or small server. The **host screen** (a TV, 
 the questions, the drawings and the scores. **Players** scan a QR code or type a four-letter room code on their phone
 and use it as a controller. Rooms take **2 to 30 players**.
 
-The platform has three collections with three games each. This release is the first milestone: the full platform
-shell, the room system, and **one fully playable game from each collection**.
+The platform has three collections with three games each, and **all nine games are playable**.
 
-| Collection | Game | Status |
+| Collection | Game | Players |
 | --- | --- | --- |
-| 🧠 Knowledge | **Brain Battle**: fast multiple-choice quiz, points for speed and streaks | ✅ Playable |
-| | Closest Wins: numeric guesses, nearest answer wins | Coming soon |
-| | Memory Rush: remember what you saw, answer before time runs out | Coming soon |
-| 🎨 Creative | **Draw & Guess**: one player draws on their phone, everyone else guesses with an optional subtle clue (2+ players). Twist: limited-ink turns allow only 5 lines | ✅ Playable |
-| | Caption Battle: write the funniest caption, then vote | Coming soon |
-| | Story Chain: build a story one sentence at a time | Coming soon |
-| ⚡ Arcade | **Reaction Rush**: wait for GO, tap first, don't jump the gun | ✅ Playable |
-| | Tap Frenzy: tap as many times as you can | Coming soon |
-| | Pattern Memory: repeat the growing pattern | Coming soon |
+| 🧠 Knowledge | **Brain Battle**: fast multiple-choice quiz, points for speed | 1–30 |
+| | **Closest Wins**: estimation questions with a number answer; the closest guess wins, exact answers get a bonus | 1–30 |
+| | **Memory Rush**: items flash up, then vanish; answer a question about what you saw (missing item, count, order or colour) | 1–30 |
+| 🎨 Creative | **Draw & Guess**: one player draws on their phone, everyone else guesses with an optional subtle clue. Twist: limited-ink turns allow only 5 lines | 2–30 |
+| | **Caption Battle**: everyone captions the same silly emoji scene, then votes for the best (no self-votes) | 3–30 |
+| | **Story Chain**: build a story together; each round everyone writes the next line, the room votes, and the winning line joins the story | 3–30 |
+| ⚡ Arcade | **Reaction Rush**: wait for green, tap first, don't jump the gun | 1–30 |
+| | **Tap Frenzy**: short bursts of furious tapping; “Left Right” rounds only count alternating taps | 1–30 |
+| | **Pattern Memory**: four coloured pads light up in a pattern that grows every round; repeat it on your phone | 1–30 |
 
-Games that are not built yet are shown as "Coming soon" and cannot be started.
+Admins can turn any game off from the dashboard.
 
 ## Screenshots
 
@@ -41,6 +40,10 @@ Games that are not built yet are shown as "Coming soon" and cannot be started.
 | ![Brain Battle reveal](docs/screenshots/brain-battle-reveal.png) | ![Draw & Guess](docs/screenshots/draw-and-guess-host.png) |
 | **Reaction Rush** | **Final results** |
 | ![Reaction Rush](docs/screenshots/reaction-rush-go.png) | ![Results](docs/screenshots/results.png) |
+| **Closest Wins reveal** | **Memory Rush** |
+| ![Closest Wins](docs/screenshots/closest-wins.png) | ![Memory Rush](docs/screenshots/memory-rush.png) |
+| **Tap Frenzy** | **Story Chain** |
+| ![Tap Frenzy](docs/screenshots/tap-frenzy.png) | ![Story Chain](docs/screenshots/story-chain.png) |
 
 <p>
   <img src="docs/screenshots/phone-question.png" alt="Phone controller: quiz answer" width="220">
@@ -63,7 +66,8 @@ Games that are not built yet are shown as "Coming soon" and cannot be started.
 - **Original audio**: every sound effect and every music track is generated in the browser with the Web Audio API.
   No recorded music, no copyrighted melodies, nothing loaded from the internet. Each collection has its own soundtrack
   and the music crossfades when the host moves from one collection to another, without overlapping tracks.
-- **Content**: 300 quiz questions in 12 categories and 198 drawing words with a subtle clue each, all original, stored in SQLite and editable
+- **Content**: 300 quiz questions in 12 categories, 83 estimation questions, 198 drawing words with a subtle clue each,
+  60 caption scenes and 40 story starters, all original, stored in SQLite and editable
   from the admin dashboard.
 - **Admin dashboard** at `/admin`: password-protected; shows live rooms and stats, turns games on or off, and manages
   questions and drawing words (add, edit, disable, JSON import and export).
@@ -300,7 +304,8 @@ If you find a security problem, please open a private security advisory on GitHu
 ```bash
 npm run typecheck       # TypeScript checks for shared, backend and frontend
 npm test                # backend unit tests (Vitest): rooms, reconnects, scoring and each game's flow
-npm run e2e             # browser play-through of all three games with 1 host + 3 phones (needs a running server)
+npm run e2e             # browser play-through of Brain Battle, Draw & Guess and Reaction Rush with 1 host + 3 phones
+npm run e2e:six         # browser play-through of the other six games (both need a running server)
 npm run test:load       # 30 players in one room, a 31st is rejected (needs a running server)
 ```
 
@@ -308,10 +313,9 @@ See [`e2e/README.md`](e2e/README.md) for details on the end-to-end checks.
 
 ## Roadmap
 
-- Closest Wins and Memory Rush (Knowledge)
-- Caption Battle and Story Chain (Creative)
-- Tap Frenzy and Pattern Memory (Arcade)
-- More question packs and drawing words, managed from the admin dashboard
+- Admin pages for caption scenes and story starters (they are already stored in the database)
+- More question packs and drawing words
+- Optional Bahasa Melayu content
 
 ## Independence
 
