@@ -1,0 +1,161 @@
+// DuaTigaSepuluh database schema (SQLite via Prisma).
+// JSON payloads are stored as validated strings because SQLite has no native JSON column in Prisma.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model GameCollection {
+  id             String @id
+  name           String
+  description    String
+  primaryColor   String
+  secondaryColor String
+  sortOrder      Int    @default(0)
+  games          Game[]
+}
+
+model Game {
+  id              String         @id
+  collectionId    String
+  collection      GameCollection @relation(fields: [collectionId], references: [id])
+  name            String
+  description     String
+  active          Boolean        @default(true)
+  sortOrder       Int            @default(0)
+  /// JSON object of default settings, validated against the game's setting descriptors.
+  defaultSettings String         @default("{}")
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  sessions        GameSession[]
+}
+
+model QuestionCategory {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  questions Question[]
+}
+
+model Question {
+  id          Int              @id @default(autoincrement())
+  /// Which game the question belongs to (brain-battle, closest-wins, ...).
+  game        String           @default("brain-battle")
+  categoryId  Int
+  category    QuestionCategory @relation(fields: [categoryId], references: [id])
+  /// multiple_choice | true_false | numeric | text
+  type        String
+  /// easy | medium | hard
+  difficulty  String
+  language    String           @default("en")
+  text        String
+  /// JSON string array, multiple choice only.
+  choices     String?
+  /// JSON: choice index (multiple_choice), boolean (true_false), number (numeric) or string[] of accepted answers (text).
+  answer      String
+  /// Accepted absolute error for numeric questions.
+  tolerance   Float?
+  unit        String?
+  explanation String?
+  active      Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([game, language, active])
+  @@index([categoryId])
+}
+
+model DrawingWord {
+  id         Int      @id @default(autoincrement())
+  word       String
+  difficulty String
+  category   String?
+  language   String   @default("en")
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  @@unique([word, language])
+}
+
+model CaptionPrompt {
+  id        Int         @id @default(autoincrement())
+  prompt    String
+  scenario  String
+  imageId   Int?
+  image     ImageAsset? @relation(fields: [imageId], references: [id])
+  language  String      @default("en")
+  active    Boolean     @default(true)
+  createdAt DateTime    @default(now())
+}
+
+model StoryPrompt {
+  id        Int      @id @default(autoincrement())
+  starter   String
+  variation String   @default("sentence")
+  language  String   @default("en")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model ImageAsset {
+  id        Int             @id @default(autoincrement())
+  filename  String          @unique
+  altText   String
+  license   String
+  source    String?
+  createdAt DateTime        @default(now())
+  captions  CaptionPrompt[]
+}
+
+model AudioAsset {
+  id        Int      @id @default(autoincrement())
+  /// Track or effect key, e.g. "music.knowledge.active".
+  key       String   @unique
+  filename  String
+  title     String
+  license   String
+  createdAt DateTime @default(now())
+}
+
+model AdminUser {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  lastLoginAt  DateTime?
+}
+
+model PlatformSetting {
+  key       String   @id
+  /// JSON value.
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model GameSession {
+  id          String              @id
+  gameId      String
+  game        Game                @relation(fields: [gameId], references: [id])
+  roomCode    String
+  settings    String
+  playerCount Int
+  startedAt   DateTime
+  endedAt     DateTime            @default(now())
+  players     GameSessionPlayer[]
+
+  @@index([gameId])
+}
+
+model GameSessionPlayer {
+  id        Int         @id @default(autoincrement())
+  sessionId String
+  session   GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  nickname  String
+  score     Int
+  rank      Int
+}

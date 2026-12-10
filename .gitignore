@@ -1,0 +1,16 @@
+node_modules/
+dist/
+data/
+*.db
+*.db-journal
+.env
+.env.*
+!.env.example
+backend/.env
+coverage/
+.DS_Store
+*.log
+test-results/
+playwright-report/
+assets/audio/*
+!assets/audio/README.md

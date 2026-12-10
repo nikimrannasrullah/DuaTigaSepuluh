@@ -1,0 +1,109 @@
+/**
+ * Idempotent database seed: collections, games, the first admin account and the built-in content.
+ * Built-in questions/words are only inserted when missing, so admin edits are never overwritten.
+ */
+import { COLLECTIONS, COLLECTION_ORDER, GAME_CATALOG, QUESTION_CATEGORIES, defaultSettings } from '@dts/shared';
+import { config } from '../config.js';
+import { prisma } from './client.js';
+import { hashPassword } from '../auth/password.js';
+import { questionInput } from '../api/schemas.js';
+import { builtInQuestions, DRAWING_WORDS } from './content/index.js';
+
+/** Every planned game, including those not implemented yet (they stay hidden from players until implemented). */
+const ALL_GAMES: { id: string; collection: string; name: string; description: string }[] = [
+  { id: 'brain-battle', collection: 'knowledge', name: 'Brain Battle', description: 'Quiz competition with speed-based scoring.' },
+  { id: 'closest-wins', collection: 'knowledge', name: 'Closest Wins', description: 'Estimation challenge: closest answer wins.' },
+  { id: 'memory-rush', collection: 'knowledge', name: 'Memory Rush', description: 'Memorise sequences and patterns.' },
+  { id: 'draw-and-guess', collection: 'creative', name: 'Draw & Guess', description: 'Draw a secret word while others guess.' },
+  { id: 'caption-battle', collection: 'creative', name: 'Caption Battle', description: 'Write captions and vote for the funniest.' },
+  { id: 'story-chain', collection: 'creative', name: 'Story Chain', description: 'Build a story one sentence at a time.' },
+  { id: 'reaction-rush', collection: 'arcade', name: 'Reaction Rush', description: 'Tap the moment the screen turns green.' },
+  { id: 'tap-frenzy', collection: 'arcade', name: 'Tap Frenzy', description: 'Tap as many times as you can.' },
+  { id: 'pattern-memory', collection: 'arcade', name: 'Pattern Memory', description: 'Repeat ever longer colour sequences.' },
+];
+
+async function main() {
+  for (const [i, id] of COLLECTION_ORDER.entries()) {
+    const c = COLLECTIONS[id];
+    await prisma.gameCollection.upsert({
+      where: { id },
+      update: { name: c.name, description: c.description, primaryColor: c.primary, secondaryColor: c.secondary, sortOrder: i },
+      create: { id, name: c.name, description: c.description, primaryColor: c.primary, secondaryColor: c.secondary, sortOrder: i },
+    });
+  }
+
+  for (const [i, g] of ALL_GAMES.entries()) {
+    const meta = GAME_CATALOG.find((m) => m.id === g.id);
+    await prisma.game.upsert({
+      where: { id: g.id },
+      update: { name: meta?.name ?? g.name, collectionId: g.collection, sortOrder: i },
+      create: {
+        id: g.id,
+        collectionId: g.collection,
+        name: meta?.name ?? g.name,
+        description: meta?.description ?? g.description,
+        sortOrder: i,
+        defaultSettings: JSON.stringify(meta ? defaultSettings(meta) : {}),
+      },
+    });
+  }
+
+  // First admin account (only created if no admin exists yet).
+  if ((await prisma.adminUser.count()) === 0) {
+    if (!config.adminPassword) {
+      console.warn('[seed] ADMIN_PASSWORD is not set: no admin account was created. Set it in .env and run the seed again.');
+    } else if (config.adminPassword.length < 8) {
+      console.warn('[seed] ADMIN_PASSWORD must be at least 8 characters: no admin account was created.');
+    } else {
+      await prisma.adminUser.create({ data: { username: config.adminUsername, passwordHash: await hashPassword(config.adminPassword) } });
+      console.log(`[seed] Admin account "${config.adminUsername}" created.`);
+    }
+  }
+
+  for (const name of QUESTION_CATEGORIES) await prisma.questionCategory.upsert({ where: { name }, update: {}, create: { name } });
+  const cats = new Map((await prisma.questionCategory.findMany()).map((c) => [c.name, c.id]));
+
+  let addedQ = 0;
+  const existing = new Set((await prisma.question.findMany({ select: { text: true } })).map((q) => q.text));
+  for (const raw of builtInQuestions()) {
+    const q = questionInput.parse(raw);
+    if (existing.has(q.text)) continue;
+    await prisma.question.create({
+      data: {
+        game: 'brain-battle',
+        categoryId: cats.get(q.category)!,
+        type: q.type,
+        difficulty: q.difficulty,
+        language: q.language,
+        text: q.text,
+        choices: q.choices ? JSON.stringify(q.choices) : null,
+        answer: JSON.stringify(q.answer),
+        tolerance: q.tolerance ?? null,
+        unit: q.unit ?? null,
+        explanation: q.explanation ?? null,
+      },
+    });
+    addedQ++;
+  }
+
+  const wordsBefore = await prisma.drawingWord.count();
+  for (const [difficulty, words] of Object.entries(DRAWING_WORDS)) {
+    for (const word of words) {
+      await prisma.drawingWord.upsert({
+        where: { word_language: { word, language: 'en' } },
+        update: {},
+        create: { word, difficulty, language: 'en' },
+      });
+    }
+  }
+
+  const [q, w] = await Promise.all([prisma.question.count(), prisma.drawingWord.count()]);
+  console.log(`[seed] Done. Questions: ${q} (+${addedQ}), drawing words: ${w} (+${w - wordsBefore}).`);
+}
+
+main()
+  .catch((err) => {
+    console.error('[seed] failed', err);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());
