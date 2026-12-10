@@ -106,9 +106,10 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
     }
     log('question', q, 'answered and revealed');
     await host.getByTestId('answer-progress').waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
-    await host.getByText('Leaderboard').first().waitFor({ timeout: 15000 });
-    if (q === 1) await host.screenshot({ path: `${shots}/10-bb-leaderboard.png` });
+    // No leaderboard between questions: it only appears on the final results screen.
+    if (await host.getByRole('heading', { name: 'Leaderboard' }).isVisible().catch(() => false)) throw new Error('leaderboard shown between questions');
   }
+  await host.getByRole('heading', { name: 'Leaderboard' }).waitFor({ timeout: 15000 });
   await host.waitForTimeout(2500);
   await host.screenshot({ path: `${shots}/11-bb-results.png` });
   log('brain battle finished after', q, 'questions');

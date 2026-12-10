@@ -3,7 +3,6 @@ import type { GameContext, GameInstance, GameModule } from '../../../game-engine
 
 export const SHOW_LEAD_MS = 1200;
 export const RESULTS_MS = 5000;
-export const LEADERBOARD_MS = 4000;
 const STEP_MS = { relaxed: 900, normal: 700, fast: 500 } as const;
 
 export function patternPoints(length: number, progress: number, completed: boolean, timeMs: number | null, inputMs: number): number {
@@ -126,13 +125,10 @@ class PatternMemory implements GameInstance {
     this.phase = 'results';
     this.deadline = null;
     this.ctx.sync();
+    // Straight on to the next round; the leaderboard is only shown once the game ends.
     this.timer = this.ctx.setTimer(RESULTS_MS, () => {
-      this.phase = 'leaderboard';
-      this.ctx.sync();
-      this.timer = this.ctx.setTimer(LEADERBOARD_MS, () => {
-        this.ctx.scores.commitRound();
-        this.next();
-      });
+      this.ctx.scores.commitRound();
+      this.next();
     });
   }
 

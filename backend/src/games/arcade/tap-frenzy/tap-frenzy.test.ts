@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flush, makeRoom, startGame } from '../../../../test/helpers.js';
-import { READY_MS } from './index.js';
+import { READY_MS, RESULTS_MS } from './index.js';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -27,7 +27,7 @@ describe('Tap Frenzy', () => {
     expect(rb.taps).toBeLessThanOrEqual(4);
     expect(ra.place).toBe(1);
     // Round 2 is Left-Right: repeated sides do not count.
-    await vi.advanceTimersByTimeAsync(10_000 + READY_MS + 1000);
+    await vi.advanceTimersByTimeAsync(RESULTS_MS + READY_MS + 1000);
     host = transport.last('host-socket', 'game:host');
     expect(host.mode).toBe('alternate');
     expect(host.phase).toBe('tapping');

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flush, makeRoom, startGame } from '../../../../test/helpers.js';
 import { DrawingBoard } from './drawing.js';
 import { compareGuess, drawerScore, guesserScore, maskWord } from './scoring.js';
-import { CHOOSE_MS, LEADERBOARD_MS, REVEAL_MS } from './index.js';
+import { CHOOSE_MS, REVEAL_MS } from './index.js';
 import { DRAWING_HINTS, DRAWING_WORDS } from '../../../database/content/index.js';
 
 beforeEach(() => vi.useFakeTimers());
@@ -100,7 +100,7 @@ describe('Draw & Guess game flow', () => {
     expect(room.scores.get(guessers[0].id)).toBeGreaterThan(room.scores.get(guessers[1].id));
     expect(room.scores.get(drawer.id)).toBe(800);
 
-    await vi.advanceTimersByTimeAsync(REVEAL_MS + LEADERBOARD_MS + 10);
+    await vi.advanceTimersByTimeAsync(REVEAL_MS + 10);
     host = transport.last('host-socket', 'game:host');
     expect(host.turn).toBe(2);
     expect(host.drawerId).not.toBe(drawer.id);
@@ -109,7 +109,7 @@ describe('Draw & Guess game flow', () => {
     // Turn 2 drawer does not choose: a word is auto-picked; then time runs out.
     await vi.advanceTimersByTimeAsync(CHOOSE_MS + 10);
     expect(transport.last('host-socket', 'game:host').phase).toBe('drawing');
-    await vi.advanceTimersByTimeAsync(60_000 + REVEAL_MS + LEADERBOARD_MS + 50);
+    await vi.advanceTimersByTimeAsync(60_000 + REVEAL_MS + 50);
     host = transport.last('host-socket', 'game:host');
     expect(host.turn).toBe(3);
     const drawers = new Set([drawer.id, ...transport.all('host-socket', 'game:host').map((v: any) => v.drawerId)]);

@@ -18,7 +18,6 @@ import { compareGuess, drawerScore, guesserScore, maskWord } from './scoring.js'
 
 export const CHOOSE_MS = 12000;
 export const REVEAL_MS = 6000;
-export const LEADERBOARD_MS = 4500;
 export const DRAWER_GRACE_MS = 8000;
 const MAX_GUESSES_PER_TURN = 40;
 const FALLBACK_WORDS: DrawingWordRecord[] = [
@@ -247,13 +246,10 @@ class DrawAndGuess implements GameInstance {
     this.phase = 'reveal';
     this.deadline = null;
     this.ctx.sync();
+    // Straight on to the next round; the leaderboard is only shown once the game ends.
     this.timer = this.ctx.setTimer(REVEAL_MS, () => {
-      this.phase = 'leaderboard';
-      this.ctx.sync();
-      this.timer = this.ctx.setTimer(LEADERBOARD_MS, () => {
-        this.ctx.scores.commitRound();
-        this.nextTurn();
-      });
+      this.ctx.scores.commitRound();
+      this.nextTurn();
     });
   }
 

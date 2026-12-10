@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flush, makeRoom, startGame } from '../../../../test/helpers.js';
-import { POINTS_PER_VOTE, WINNER_BONUS, REVEAL_MS, LEADERBOARD_MS } from './engine.js';
+import { POINTS_PER_VOTE, WINNER_BONUS, REVEAL_MS } from './engine.js';
 import { STORY_READ_MS } from '../story-chain/index.js';
 
 beforeEach(() => vi.useFakeTimers());
@@ -61,7 +61,7 @@ describe('Story Chain', () => {
       room.handleInput(b.id, 'vote', { round, id: host.entries.find((e: any) => e.text.startsWith('A')).id });
       await flush();
       expect(transport.last('host-socket', 'game:host').phase).toBe('reveal');
-      await vi.advanceTimersByTimeAsync(REVEAL_MS + LEADERBOARD_MS + 10);
+      await vi.advanceTimersByTimeAsync(REVEAL_MS + 10);
     }
     host = transport.last('host-socket', 'game:host');
     expect(host.phase).toBe('story');

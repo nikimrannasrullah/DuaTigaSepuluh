@@ -5,7 +5,6 @@ import { placeRank } from '../../../scoring/scoreboard.js';
 import { closestPoints, parseGuess } from './scoring.js';
 
 export const REVEAL_MS = 8000;
-export const LEADERBOARD_MS = 5000;
 
 class ClosestWins implements GameInstance {
   private questions: QuestionRecord[] = [];
@@ -88,23 +87,20 @@ class ClosestWins implements GameInstance {
     this.phase = 'reveal';
     this.deadline = null;
     this.ctx.sync();
-    this.timer = this.ctx.setTimer(REVEAL_MS, () => this.showLeaderboard());
+    this.timer = this.ctx.setTimer(REVEAL_MS, () => this.advance());
   }
 
-  private showLeaderboard(): void {
-    this.phase = 'leaderboard';
-    this.ctx.sync();
-    this.timer = this.ctx.setTimer(LEADERBOARD_MS, () => {
-      this.ctx.scores.commitRound();
-      this.next();
-    });
+  /** Straight on to the next question; the leaderboard is only shown once the game ends. */
+  private advance(): void {
+    this.ctx.scores.commitRound();
+    this.next();
   }
 
   handleHostAction(type: string): void {
     if (type !== 'skip') return;
     this.ctx.clearTimer(this.timer);
     if (this.phase === 'question') this.close();
-    else if (this.phase === 'reveal') this.showLeaderboard();
+    else if (this.phase === 'reveal') this.advance();
     else {
       this.ctx.scores.commitRound();
       this.next();

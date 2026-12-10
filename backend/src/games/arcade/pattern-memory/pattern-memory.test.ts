@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flush, makeRoom, startGame } from '../../../../test/helpers.js';
+import { RESULTS_MS, SHOW_LEAD_MS } from './index.js';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -28,9 +29,10 @@ describe('Pattern Memory', () => {
     const rb = host.results.find((r: any) => r.playerId === b.id);
     expect(ra.completed).toBe(true);
     expect(rb).toMatchObject({ completed: false, progress: 1, points: 20 });
-    await vi.advanceTimersByTimeAsync(10_000);
+    await vi.advanceTimersByTimeAsync(RESULTS_MS + SHOW_LEAD_MS / 2);
     host = transport.last('host-socket', 'game:host');
     expect(host.round).toBe(2);
+    expect(host.phase).toBe('show');
     expect(host.sequence.slice(0, 3)).toEqual(seq); // the pattern grows
     expect(host.sequence).toHaveLength(4);
   });
