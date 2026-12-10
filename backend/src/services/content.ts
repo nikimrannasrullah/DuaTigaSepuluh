@@ -39,6 +39,8 @@ export interface DrawingWordRecord {
 export interface ContentService {
   getQuestions(q: QuestionQuery): Promise<QuestionRecord[]>;
   getDrawingWords(q: WordQuery): Promise<DrawingWordRecord[]>;
+  getCaptionScenes(count: number): Promise<{ emoji: string; scenario: string }[]>;
+  getStoryStarter(): Promise<string | null>;
 }
 
 const choicesSchema = z.array(z.string().min(1)).min(2).max(6);
@@ -128,6 +130,16 @@ export class PrismaContentService implements ContentService {
     if (rows.length < q.count) rows = await prisma.drawingWord.findMany({ where: { language: q.language, active: true }, select });
     return shuffle(rows.map((r) => ({ word: r.word, hint: r.hint?.trim() || null }))).slice(0, q.count);
   }
+  async getCaptionScenes(count: number): Promise<{ emoji: string; scenario: string }[]> {
+    const rows = await prisma.captionPrompt.findMany({ where: { active: true }, select: { prompt: true, scenario: true } });
+    return shuffle(rows).slice(0, count).map((r) => ({ emoji: r.prompt, scenario: r.scenario }));
+  }
+
+  async getStoryStarter(): Promise<string | null> {
+    const rows = await prisma.storyPrompt.findMany({ where: { active: true }, select: { starter: true } });
+    return rows.length ? shuffle(rows)[0].starter : null;
+  }
+
 }
 
 function safeJson(s: string | null): unknown {

@@ -7,7 +7,7 @@ import { config } from '../config.js';
 import { prisma } from './client.js';
 import { hashPassword } from '../auth/password.js';
 import { questionInput } from '../api/schemas.js';
-import { builtInQuestions, DRAWING_HINTS, DRAWING_WORDS } from './content/index.js';
+import { builtInQuestions, CAPTION_SCENES, DRAWING_HINTS, DRAWING_WORDS, ESTIMATION_QUESTIONS, STORY_STARTERS } from './content/index.js';
 
 /** Every planned game, including those not implemented yet (they stay hidden from players until implemented). */
 const ALL_GAMES: { id: string; collection: string; name: string; description: string }[] = [
@@ -64,10 +64,10 @@ async function main() {
   const cats = new Map((await prisma.questionCategory.findMany()).map((c) => [c.name, c.id]));
 
   let addedQ = 0;
-  const existing = new Set((await prisma.question.findMany({ select: { text: true } })).map((q) => q.text));
+  const existing = new Set((await prisma.question.findMany({ select: { text: true, game: true } })).map((q) => `${q.game}|${q.text}`));
   for (const raw of builtInQuestions()) {
     const q = questionInput.parse(raw);
-    if (existing.has(q.text)) continue;
+    if (existing.has(`brain-battle|${q.text}`)) continue;
     await prisma.question.create({
       data: {
         game: 'brain-battle',
@@ -86,6 +86,33 @@ async function main() {
     addedQ++;
   }
 
+  // Closest Wins estimation questions.
+  const DIFF = { e: 'easy', m: 'medium', h: 'hard' } as const;
+  for (const [category, d, text, answer, unit, explanation] of ESTIMATION_QUESTIONS) {
+    if (existing.has(`closest-wins|${text}`)) continue;
+    await prisma.question.create({
+      data: {
+        game: 'closest-wins',
+        categoryId: cats.get(category)!,
+        type: 'numeric',
+        difficulty: DIFF[d],
+        language: 'en',
+        text,
+        answer: JSON.stringify(answer),
+        tolerance: 0,
+        unit: unit || null,
+        explanation: explanation ?? null,
+      },
+    });
+    addedQ++;
+  }
+
+  // Caption Battle scenes and Story Chain starters (added once; admins may edit or disable them).
+  const scenes = new Set((await prisma.captionPrompt.findMany({ select: { scenario: true } })).map((c) => c.scenario));
+  for (const s of CAPTION_SCENES) if (!scenes.has(s.scenario)) await prisma.captionPrompt.create({ data: { prompt: s.emoji, scenario: s.scenario } });
+  const starters = new Set((await prisma.storyPrompt.findMany({ select: { starter: true } })).map((s) => s.starter));
+  for (const starter of STORY_STARTERS) if (!starters.has(starter)) await prisma.storyPrompt.create({ data: { starter } });
+
   const wordsBefore = await prisma.drawingWord.count();
   for (const [difficulty, words] of Object.entries(DRAWING_WORDS)) {
     for (const word of words) {
@@ -102,7 +129,8 @@ async function main() {
   }
 
   const [q, w] = await Promise.all([prisma.question.count(), prisma.drawingWord.count()]);
-  console.log(`[seed] Done. Questions: ${q} (+${addedQ}), drawing words: ${w} (+${w - wordsBefore}).`);
+  const [cp, sp] = await Promise.all([prisma.captionPrompt.count(), prisma.storyPrompt.count()]);
+  console.log(`[seed] Done. Questions: ${q} (+${addedQ}), drawing words: ${w} (+${w - wordsBefore}), caption scenes: ${cp}, story starters: ${sp}.`);
 }
 
 main()

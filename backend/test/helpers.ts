@@ -38,13 +38,30 @@ export const SAMPLE_QUESTIONS: QuestionRecord[] = [
   { id: '4', type: 'text', text: 'Capital of Japan?', category: 'Geography', difficulty: 'easy', answer: ['Tokyo'] },
 ];
 
+export const ESTIMATES: QuestionRecord[] = [
+  { id: 'e1', type: 'numeric', text: 'Bones in adult body?', category: 'Science', difficulty: 'medium', answer: 206, tolerance: 0, unit: 'bones' },
+  { id: 'e2', type: 'numeric', text: 'Height of Everest (m)?', category: 'Geography', difficulty: 'medium', answer: 8849, tolerance: 0, unit: 'm' },
+  { id: 'e3', type: 'numeric', text: 'Marathon length (km)?', category: 'Sports', difficulty: 'medium', answer: 42.2, tolerance: 0, unit: 'km' },
+];
+
 export class StaticContent implements ContentService {
   constructor(private questions = SAMPLE_QUESTIONS, private words = ['cat', 'rainbow', 'guitar', 'rocket', 'banana', 'house']) {}
-  async getQuestions(q: { count: number }) {
+  async getQuestions(q: { count: number; game?: string }) {
+    if (q.game === 'closest-wins') return ESTIMATES.slice(0, q.count);
     return this.questions.slice(0, q.count);
   }
   async getDrawingWords(q: { count: number }) {
     return this.words.slice(0, q.count).map((word) => ({ word, hint: `clue for ${word.length} letters` }));
+  }
+  async getCaptionScenes(count: number) {
+    return [
+      { emoji: '🐈💼', scenario: 'A cat at work.' },
+      { emoji: '🦖🛒', scenario: 'A dinosaur shopping.' },
+      { emoji: '🐧🏖️', scenario: 'A penguin on holiday.' },
+    ].slice(0, count);
+  }
+  async getStoryStarter() {
+    return 'Once upon a time, a test began.';
   }
 }
 
