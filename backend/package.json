@@ -1,0 +1,41 @@
+{
+  "name": "@dts/backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/index.ts",
+    "build": "node scripts/prisma.mjs generate && tsup",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "db:setup": "node scripts/prisma.mjs generate && node scripts/prisma.mjs migrate deploy && tsx src/database/seed.ts",
+    "db:migrate": "node scripts/prisma.mjs migrate dev",
+    "db:seed": "tsx src/database/seed.ts",
+    "db:deploy": "node scripts/prisma.mjs migrate deploy",
+    "db:studio": "node scripts/prisma.mjs studio"
+  },
+  "prisma": {
+    "schema": "prisma/schema.prisma"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "helmet": "^8.3.1",
+    "socket.io": "^4.8.4",
+    "zod": "^3.25.76",
+    "@dts/shared": "*",
+    "prisma": "^6.19.3"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "socket.io-client": "^4.8.4",
+    "tsup": "^8.5.1",
+    "tsx": "^4.23.15",
+    "vitest": "^3.2.7"
+  }
+}
