@@ -6,7 +6,6 @@ export const MIN_DELAY_MS = 2000;
 export const MAX_DELAY_MS = 5500;
 export const TAP_WINDOW_MS = 2500;
 export const RESULTS_MS = 4500;
-export const LEADERBOARD_MS = 3500;
 
 interface Tap {
   falseStart: boolean;
@@ -110,13 +109,10 @@ class ReactionRush implements GameInstance {
     this.results = results;
     this.phase = 'results';
     this.ctx.sync();
+    // Straight on to the next round; the leaderboard is only shown once the game ends.
     this.timer = this.ctx.setTimer(RESULTS_MS, () => {
-      this.phase = 'leaderboard';
-      this.ctx.sync();
-      this.timer = this.ctx.setTimer(LEADERBOARD_MS, () => {
-        this.ctx.scores.commitRound();
-        this.nextRound();
-      });
+      this.ctx.scores.commitRound();
+      this.nextRound();
     });
   }
 

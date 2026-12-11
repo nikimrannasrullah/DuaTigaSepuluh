@@ -4,7 +4,6 @@ import { placeRank } from '../../../scoring/scoreboard.js';
 
 export const READY_MS = 3000;
 export const RESULTS_MS = 5000;
-export const LEADERBOARD_MS = 4000;
 /** Taps that arrive this soon after the whistle still count (they were sent in time but travelled). */
 export const LATE_GRACE_MS = 400;
 const LIVE_SYNC_MS = 250;
@@ -106,13 +105,10 @@ class TapFrenzy implements GameInstance {
     this.phase = 'results';
     this.deadline = null;
     this.ctx.sync();
+    // Straight on to the next round; the leaderboard is only shown once the game ends.
     this.timer = this.ctx.setTimer(RESULTS_MS, () => {
-      this.phase = 'leaderboard';
-      this.ctx.sync();
-      this.timer = this.ctx.setTimer(LEADERBOARD_MS, () => {
-        this.ctx.scores.commitRound();
-        this.next();
-      });
+      this.ctx.scores.commitRound();
+      this.next();
     });
   }
 

@@ -3,7 +3,6 @@ import type { GameContext, GameInstance } from '../../../game-engine/types.js';
 import { newId } from '../../../players/player.js';
 
 export const REVEAL_MS = 8000;
-export const LEADERBOARD_MS = 5000;
 export const POINTS_PER_VOTE = 200;
 export const WINNER_BONUS = 300;
 
@@ -137,17 +136,14 @@ export abstract class WriteVoteGame implements GameInstance {
     this.phase = 'reveal';
     this.deadline = null;
     this.ctx.sync();
-    this.timer = this.ctx.setTimer(REVEAL_MS, () => this.showLeaderboard());
+    this.timer = this.ctx.setTimer(REVEAL_MS, () => this.advance());
   }
 
-  private showLeaderboard(): void {
-    this.phase = 'leaderboard';
-    this.ctx.sync();
-    this.timer = this.ctx.setTimer(LEADERBOARD_MS, () => {
-      this.ctx.scores.commitRound();
-      if (this.round >= this.totalRounds) this.afterLastRound();
-      else this.nextRound();
-    });
+  /** Straight on to the next round; the leaderboard is only shown once the game ends. */
+  private advance(): void {
+    this.ctx.scores.commitRound();
+    if (this.round >= this.totalRounds) this.afterLastRound();
+    else this.nextRound();
   }
 
   /** Subclasses prepare their round content, then call beginRound(). */
@@ -159,7 +155,7 @@ export abstract class WriteVoteGame implements GameInstance {
     else if (this.phase === 'vote') this.closeVoting();
     else if (this.phase === 'reveal') {
       this.ctx.clearTimer(this.timer);
-      this.showLeaderboard();
+      this.advance();
     } else if (this.phase === 'leaderboard') {
       this.ctx.clearTimer(this.timer);
       this.ctx.scores.commitRound();

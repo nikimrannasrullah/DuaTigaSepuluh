@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeRoom, startGame, flush } from '../../../../test/helpers.js';
 import { checkAnswer, speedScore } from './scoring.js';
-import { LEADERBOARD_MS, REVEAL_MS } from './index.js';
+import { REVEAL_MS } from './index.js';
 import { SAMPLE_QUESTIONS } from '../../../../test/helpers.js';
 
 beforeEach(() => vi.useFakeTimers());
@@ -65,7 +65,7 @@ describe('Brain Battle game flow', () => {
     expect(transport.last('sa', 'game:player').result).toEqual({ correct: true, points: 875, correctText: 'Pacific' });
 
     // A stale answer for round 1 must not count in round 2.
-    await vi.advanceTimersByTimeAsync(REVEAL_MS + LEADERBOARD_MS + 10);
+    await vi.advanceTimersByTimeAsync(REVEAL_MS + 10);
     room.handleInput(b.player.id, 'answer', { round: 1, choice: 0 });
     await flush();
     expect(transport.last('host-socket', 'game:host').answeredIds).toEqual([]);
@@ -74,18 +74,18 @@ describe('Brain Battle game flow', () => {
     await vi.advanceTimersByTimeAsync(20_001);
     expect(transport.last('host-socket', 'game:host').phase).toBe('reveal');
     expect(room.scores.get(b.player.id)).toBe(0);
-    await vi.advanceTimersByTimeAsync(REVEAL_MS + LEADERBOARD_MS + 10);
+    await vi.advanceTimersByTimeAsync(REVEAL_MS + 10);
 
     // Question 3 numeric, 4 text
     room.handleInput(a.player.id, 'answer', { round: 3, value: '206' });
     room.handleInput(b.player.id, 'answer', { round: 3, value: '206' });
     await flush();
     expect(room.scores.get(b.player.id)).toBeGreaterThanOrEqual(995); // answered almost instantly
-    await vi.advanceTimersByTimeAsync(REVEAL_MS + LEADERBOARD_MS + 10);
+    await vi.advanceTimersByTimeAsync(REVEAL_MS + 10);
     room.handleInput(a.player.id, 'answer', { round: 4, value: 'tokyo' });
     room.handleInput(b.player.id, 'answer', { round: 4, value: 'osaka' });
     await flush();
-    await vi.advanceTimersByTimeAsync(REVEAL_MS + LEADERBOARD_MS + 10);
+    await vi.advanceTimersByTimeAsync(REVEAL_MS + 10);
     await flush();
 
     // Only 4 sample questions exist, so the game ends after question 4 with a leaderboard.
