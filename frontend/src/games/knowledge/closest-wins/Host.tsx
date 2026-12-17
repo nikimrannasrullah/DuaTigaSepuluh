@@ -7,7 +7,7 @@ import { TimerBar } from '../../../components/TimerBar';
 import { Avatar } from '../../../components/Avatar';
 import { useMusic } from '../../../audio/useAudio';
 import { getAudio } from '../../../audio/AudioManager';
-import { AnsweredChips, HostRoundLeaderboard } from '../../common/RoundScreens';
+import { AnsweredChips, HostRoundLeaderboard, RevealScoreboardColumn } from '../../common/RoundScreens';
 
 export const fmt = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
@@ -27,7 +27,7 @@ export function ClosestWinsHost({ view, room, offset }: HostGameProps<ClosestWin
 
   const max = reveal ? Math.max(...reveal.results.map((r) => r.diff), 1) : 1;
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className={`mx-auto ${phase === 'reveal' ? 'max-w-7xl' : 'max-w-5xl'}`}>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="chip bg-purple/20 font-display text-lg text-violet">Question {view.round} / {view.totalRounds}</span>
@@ -57,7 +57,8 @@ export function ClosestWinsHost({ view, room, offset }: HostGameProps<ClosestWin
                 <Lightbulb className="mt-1 size-5 shrink-0 text-yellow" /> {reveal.explanation}
               </p>
             )}
-            <ul className="mx-auto mt-8 max-w-3xl space-y-2">
+            <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <ul className="space-y-2">
               {reveal.results.slice(0, 10).map((r, i) => (
                 <motion.li key={r.playerId} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.08 }} className="card flex items-center gap-3 p-3">
                   <span className="w-8 text-center font-display text-2xl font-bold text-muted">{r.place}</span>
@@ -73,6 +74,8 @@ export function ClosestWinsHost({ view, room, offset }: HostGameProps<ClosestWin
               ))}
               {reveal.results.length === 0 && <p className="text-center text-muted">Nobody guessed this time.</p>}
             </ul>
+            <RevealScoreboardColumn entries={view.leaderboard} last={view.round === view.totalRounds} />
+            </div>
           </div>
         )
       )}

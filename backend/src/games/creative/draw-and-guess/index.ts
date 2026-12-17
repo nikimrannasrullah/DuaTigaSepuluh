@@ -17,7 +17,8 @@ import { DrawingBoard } from './drawing.js';
 import { compareGuess, drawerScore, guesserScore, maskWord } from './scoring.js';
 
 export const CHOOSE_MS = 12000;
-export const REVEAL_MS = 6000;
+/** The reveal also shows the scoreboard, so it stays up a little longer. */
+export const REVEAL_MS = 8000;
 export const DRAWER_GRACE_MS = 8000;
 const MAX_GUESSES_PER_TURN = 40;
 const FALLBACK_WORDS: DrawingWordRecord[] = [
@@ -246,7 +247,7 @@ class DrawAndGuess implements GameInstance {
     this.phase = 'reveal';
     this.deadline = null;
     this.ctx.sync();
-    // Straight on to the next round; the leaderboard is only shown once the game ends.
+    // The reveal screen shows the word and the scoreboard together, then straight on to the next turn.
     this.timer = this.ctx.setTimer(REVEAL_MS, () => {
       this.ctx.scores.commitRound();
       this.nextTurn();
@@ -340,6 +341,7 @@ class DrawAndGuess implements GameInstance {
       myGuesses: this.guesses.get(playerId) ?? [],
       myPoints: isDrawer ? this.drawerPoints : mineCorrect?.points ?? 0,
       score: this.ctx.scores.get(playerId),
+      rank: this.ctx.scores.rankOf(playerId),
       serverNow: this.ctx.now(),
     };
   }

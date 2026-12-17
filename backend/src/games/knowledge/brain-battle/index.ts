@@ -7,10 +7,11 @@ import {
   type PublicQuestion,
 } from '@dts/shared';
 import type { GameContext, GameInstance, GameModule } from '../../../game-engine/types.js';
-import type { QuestionRecord } from '../../../services/content.js';
+import { shuffle, type QuestionRecord } from '../../../services/content.js';
 import { checkAnswer, correctAnswerText, speedScore } from './scoring.js';
 
-export const REVEAL_MS = 7000;
+/** The reveal also shows the scoreboard, so it stays up a little longer. */
+export const REVEAL_MS = 9000;
 
 interface Submission {
   correct: boolean;
@@ -30,6 +31,22 @@ export function toPublicQuestion(q: QuestionRecord): PublicQuestion {
     choices: q.type === 'multiple_choice' ? q.choices : q.type === 'true_false' ? ['True', 'False'] : undefined,
     unit: q.unit,
   };
+}
+
+/**
+ * Give each game its own random answer order so the correct answer isn't stuck in one slot.
+ * True/false questions become two shuffled choices, so "True" isn't always the first button either.
+ */
+export function shuffleChoices(q: QuestionRecord, random: () => number): QuestionRecord {
+  if (q.type === 'multiple_choice' && q.choices) {
+    const order = shuffle(q.choices.map((_, i) => i), random);
+    return { ...q, choices: order.map((i) => q.choices![i]), answer: order.indexOf(q.answer as number) };
+  }
+  if (q.type === 'true_false') {
+    const choices = shuffle(['True', 'False'], random);
+    return { ...q, type: 'multiple_choice', choices, answer: choices.indexOf(q.answer ? 'True' : 'False') };
+  }
+  return q;
 }
 
 class BrainBattle implements GameInstance {
@@ -60,6 +77,7 @@ class BrainBattle implements GameInstance {
       count: rounds,
     });
     if (this.questions.length === 0) throw new Error('No questions available');
+    this.questions = this.questions.map((q) => shuffleChoices(q, () => this.ctx.random()));
     this.nextQuestion();
   }
 

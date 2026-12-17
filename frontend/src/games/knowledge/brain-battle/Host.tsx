@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Lightbulb, X } from 'lucide-react';
+import { Check, Lightbulb } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import type { BrainBattleHostView } from '@dts/shared';
 import type { HostGameProps } from '../../types';
@@ -9,6 +9,7 @@ import { Avatar } from '../../../components/Avatar';
 import { useMusic } from '../../../audio/useAudio';
 import { getAudio } from '../../../audio/AudioManager';
 import { CHOICE_STYLES } from './choices';
+import { RevealScoreboard } from '../../common/RoundScreens';
 
 const DIFF_COLOR = { easy: 'text-success', medium: 'text-warning', hard: 'text-error' } as const;
 
@@ -31,7 +32,6 @@ export function BrainBattleHost({ view, room, offset }: HostGameProps<BrainBattl
   }, [view.answeredIds.length]);
 
   const isChoice = !!q.choices;
-  const playersById = Object.fromEntries(room.players.map((p) => [p.id, p]));
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -59,7 +59,7 @@ export function BrainBattleHost({ view, room, offset }: HostGameProps<BrainBattl
             )}
 
             {isChoice ? (
-              <div className={`mt-10 grid gap-4 ${q.choices!.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2'}`}>
+              <div className={`${reveal ? 'mt-6' : 'mt-10'} grid gap-4 sm:grid-cols-2`}>
                 {q.choices!.map((c, i) => {
                   const st = CHOICE_STYLES[i];
                   const correct = reveal && reveal.correctIndex === i;
@@ -69,7 +69,7 @@ export function BrainBattleHost({ view, room, offset }: HostGameProps<BrainBattl
                     <motion.div
                       key={c}
                       layout
-                      className={`relative flex items-center gap-4 overflow-hidden rounded-3xl p-6 ${st.bg} ${st.text} transition ${faded ? 'opacity-30' : ''} ${correct ? 'ring-4 ring-white' : ''}`}
+                      className={`relative flex items-center gap-4 overflow-hidden rounded-3xl ${reveal ? 'p-4' : 'p-6'} ${st.bg} ${st.text} transition ${faded ? 'opacity-30' : ''} ${correct ? 'ring-4 ring-white' : ''}`}
                       animate={correct ? { scale: [1, 1.04, 1] } : {}}
                     >
                       <st.icon className="size-9 shrink-0 fill-current opacity-80" />
@@ -112,23 +112,14 @@ export function BrainBattleHost({ view, room, offset }: HostGameProps<BrainBattl
             )}
 
             {phase === 'reveal' && reveal && (
-              <div className="mt-8 space-y-5">
+              <div className="mt-6 space-y-4">
                 {reveal.explanation && (
                   <div className="card mx-auto flex max-w-3xl items-start gap-3 p-5 text-lg">
                     <Lightbulb className="mt-0.5 size-6 shrink-0 text-yellow" />
                     <p>{reveal.explanation}</p>
                   </div>
                 )}
-                <div className="flex flex-wrap justify-center gap-2">
-                  {reveal.results.map((r) => (
-                    <motion.div key={r.playerId} initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-3 ${r.correct ? 'bg-success/20' : 'bg-error/15'}`}>
-                      <Avatar name={r.nickname} color={playersById[r.playerId]?.color ?? r.color} size={28} />
-                      <span className="text-sm font-semibold">{r.nickname}</span>
-                      {r.correct ? <span className="text-sm font-bold text-success">+{r.points}</span> : <X className="size-4 text-error" />}
-                      {!isChoice && r.answerText && !r.correct && <span className="max-w-32 truncate text-xs text-muted">“{r.answerText}”</span>}
-                    </motion.div>
-                  ))}
-                </div>
+                <RevealScoreboard entries={view.leaderboard} last={view.round === view.totalRounds} className="mx-auto max-w-5xl" />
               </div>
             )}
           </motion.div>

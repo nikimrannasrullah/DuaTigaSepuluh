@@ -284,6 +284,10 @@ in `shared/src/events.ts`, so the server and the web app cannot drift apart.
 3. Write `Host.tsx` and `Controller.tsx` in `frontend/src/games/<collection>/<game>/` and register them in
    `frontend/src/games/registry.ts`.
 4. If it needs content, add a Prisma model or reuse an existing one, plus seed data and admin pages.
+5. Games that reveal a correct answer show the scoreboard on that same reveal screen, then go straight to the next
+   question (no separate leaderboard step). Send `leaderboard` in the host view and `rank`/`score` in the player
+   view, and use `RevealScoreboard` (or `RevealScoreboardColumn`) on the host and `PhoneRankLine` on the phone from
+   `frontend/src/games/common/RoundScreens.tsx`. Call `scores.commitRound()` when the reveal ends.
 
 ## Security
 

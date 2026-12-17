@@ -10,6 +10,7 @@ import { useMusic } from '../../../audio/useAudio';
 import { getAudio } from '../../../audio/AudioManager';
 import { useDrawingSync } from './useDrawingSync';
 import { InkMeter, WordClue, WordHint } from './Hint';
+import { RevealScoreboardColumn } from '../../common/RoundScreens';
 
 export function DrawGuessHost({ view, offset, action, onEvent }: HostGameProps<DrawGuessHostView>) {
   const { phase } = view;
@@ -77,6 +78,11 @@ export function DrawGuessHost({ view, offset, action, onEvent }: HostGameProps<D
         </div>
       </div>
 
+      {phase === 'reveal' ? (
+        <aside>
+          <RevealScoreboardColumn entries={view.leaderboard} last={view.turn >= view.totalTurns} />
+        </aside>
+      ) : (
       <aside className="space-y-5">
         <div className="card p-5">
           <div className="label mb-3 text-center">Guess the word</div>
@@ -125,6 +131,7 @@ export function DrawGuessHost({ view, offset, action, onEvent }: HostGameProps<D
           </p>
         </div>
       </aside>
+      )}
     </div>
   );
 }
