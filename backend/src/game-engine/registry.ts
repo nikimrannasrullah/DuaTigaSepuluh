@@ -8,12 +8,34 @@ import { captionBattle } from '../games/creative/caption-battle/index.js';
 import { storyChain } from '../games/creative/story-chain/index.js';
 import { tapFrenzy } from '../games/arcade/tap-frenzy/index.js';
 import { patternMemory } from '../games/arcade/pattern-memory/index.js';
+import { misfit } from '../games/knowledge/misfit/index.js';
+import { rankIt } from '../games/knowledge/rank-it/index.js';
+import { bluffIt } from '../games/creative/bluff-it/index.js';
+import { mostLikely } from '../games/creative/most-likely/index.js';
+import { stopTheClock } from '../games/arcade/stop-the-clock/index.js';
+import { colourClash } from '../games/arcade/colour-clash/index.js';
 
 /**
  * All implemented game modules. Adding a game = create a module folder and register it here
  * (plus its entry in the shared catalogue and its host/controller components on the frontend).
  */
-export const ALL_GAMES: GameModule[] = [brainBattle, closestWins, memoryRush, drawAndGuess, captionBattle, storyChain, reactionRush, tapFrenzy, patternMemory];
+export const ALL_GAMES: GameModule[] = [
+  brainBattle,
+  closestWins,
+  memoryRush,
+  misfit,
+  rankIt,
+  drawAndGuess,
+  captionBattle,
+  storyChain,
+  bluffIt,
+  mostLikely,
+  reactionRush,
+  tapFrenzy,
+  patternMemory,
+  stopTheClock,
+  colourClash,
+];
 
 export function buildRegistry(modules: GameModule[] = ALL_GAMES): Map<string, GameModule> {
   return new Map(modules.map((m) => [m.meta.id, m]));

@@ -17,6 +17,18 @@ import { TapFrenzyHost } from './arcade/tap-frenzy/Host';
 import { TapFrenzyController } from './arcade/tap-frenzy/Controller';
 import { PatternMemoryHost } from './arcade/pattern-memory/Host';
 import { PatternMemoryController } from './arcade/pattern-memory/Controller';
+import { MisfitHost } from './knowledge/misfit/Host';
+import { MisfitController } from './knowledge/misfit/Controller';
+import { RankItHost } from './knowledge/rank-it/Host';
+import { RankItController } from './knowledge/rank-it/Controller';
+import { BluffItHost } from './creative/bluff-it/Host';
+import { BluffItController } from './creative/bluff-it/Controller';
+import { MostLikelyHost } from './creative/most-likely/Host';
+import { MostLikelyController } from './creative/most-likely/Controller';
+import { StopTheClockHost } from './arcade/stop-the-clock/Host';
+import { StopTheClockController } from './arcade/stop-the-clock/Controller';
+import { ColourClashHost } from './arcade/colour-clash/Host';
+import { ColourClashController } from './arcade/colour-clash/Controller';
 
 /** Each game module ships its own host screen and its own phone controller. */
 export const GAME_UI: GameUIRegistry = {
@@ -29,4 +41,10 @@ export const GAME_UI: GameUIRegistry = {
   'reaction-rush': { Host: ReactionHost, Controller: ReactionController },
   'tap-frenzy': { Host: TapFrenzyHost, Controller: TapFrenzyController },
   'pattern-memory': { Host: PatternMemoryHost, Controller: PatternMemoryController },
+  misfit: { Host: MisfitHost, Controller: MisfitController },
+  'rank-it': { Host: RankItHost, Controller: RankItController },
+  'bluff-it': { Host: BluffItHost, Controller: BluffItController },
+  'most-likely': { Host: MostLikelyHost, Controller: MostLikelyController },
+  'stop-the-clock': { Host: StopTheClockHost, Controller: StopTheClockController },
+  'colour-clash': { Host: ColourClashHost, Controller: ColourClashController },
 };

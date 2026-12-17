@@ -20,6 +20,12 @@ const ALL_GAMES: { id: string; collection: string; name: string; description: st
   { id: 'reaction-rush', collection: 'arcade', name: 'Reaction Rush', description: 'Tap the moment the screen turns green.' },
   { id: 'tap-frenzy', collection: 'arcade', name: 'Tap Frenzy', description: 'Tap as many times as you can.' },
   { id: 'pattern-memory', collection: 'arcade', name: 'Pattern Memory', description: 'Repeat ever longer colour sequences.' },
+  { id: 'misfit', collection: 'knowledge', name: 'Misfit', description: 'Spot the one that does not belong.' },
+  { id: 'rank-it', collection: 'knowledge', name: 'Rank It', description: 'Put four things in the right order.' },
+  { id: 'bluff-it', collection: 'creative', name: 'Bluff It', description: 'Write fake answers and find the true one.' },
+  { id: 'most-likely', collection: 'creative', name: 'Most Likely To', description: 'Vote for the friend who fits the prompt best.' },
+  { id: 'stop-the-clock', collection: 'arcade', name: 'Stop the Clock', description: 'Stop a hidden stopwatch on the target time.' },
+  { id: 'colour-clash', collection: 'arcade', name: 'Colour Clash', description: 'Tap the right colour, not the word.' },
 ];
 
 async function main() {
