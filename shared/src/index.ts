@@ -11,3 +11,4 @@ export * from './games/memory-rush';
 export * from './games/tap-frenzy';
 export * from './games/pattern-memory';
 export * from './games/write-vote';
+export * from './format';

@@ -1,4 +1,4 @@
-import { normalizeAnswer, levenshtein } from '@dts/shared';
+import { formatNumber, isYearQuestion, normalizeAnswer, levenshtein } from '@dts/shared';
 import type { QuestionRecord } from '../../../services/content.js';
 
 /** Spec §7: score = 500 + round(500 × remainingTime / maxQuestionTime), max 1000, min 500 for a correct answer. */
@@ -50,7 +50,7 @@ export function correctAnswerText(q: QuestionRecord): string {
     case 'true_false':
       return q.answer ? 'True' : 'False';
     case 'numeric':
-      return `${(q.answer as number).toLocaleString('en-US')}${q.unit ? ` ${q.unit}` : ''}`;
+      return `${formatNumber(q.answer as number, { year: isYearQuestion(q.text, q.unit) })}${q.unit ? ` ${q.unit}` : ''}`;
     case 'text':
       return (q.answer as string[])[0];
   }
