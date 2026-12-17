@@ -1,8 +1,8 @@
 import { getGameMeta, type MisfitHostView, type MisfitPhase, type MisfitPlayerView, type MisfitReveal } from '@dts/shared';
 import type { GameContext, GameInstance, GameModule } from '../../../game-engine/types.js';
 import { speedScore } from '../brain-battle/scoring.js';
-import { drawRounds, shuffle } from '../../common/random.js';
-import { MISFIT_SETS, type OddSet } from './sets.js';
+import { drawFresh, shuffle } from '../../common/random.js';
+import { MISFIT_SETS, type MisfitSet } from './sets.js';
 
 export const REVEAL_MS = 6000;
 
@@ -13,7 +13,7 @@ interface Round {
 }
 
 /** Shuffle the odd one in among the others so it can land in any position. */
-export function buildRound(set: OddSet, random: () => number): Round {
+export function buildRound(set: MisfitSet, random: () => number): Round {
   const items = shuffle([set.odd, ...set.others], random);
   return { items, correctIndex: items.indexOf(set.odd), reason: set.reason };
 }
@@ -35,7 +35,7 @@ class Misfit implements GameInstance {
   constructor(private readonly ctx: GameContext) {
     this.totalRounds = Number(ctx.settings.rounds);
     this.answerMs = Number(ctx.settings.questionTime) * 1000;
-    this.rounds = drawRounds(MISFIT_SETS, this.totalRounds, ctx.random).map((s) => buildRound(s, ctx.random));
+    this.rounds = drawFresh(MISFIT_SETS, this.totalRounds, ctx.random, ctx.roomCode, 'misfit').map((s) => buildRound(s, ctx.random));
   }
 
   private get current(): Round | undefined {

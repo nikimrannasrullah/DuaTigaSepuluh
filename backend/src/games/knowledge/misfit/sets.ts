@@ -1,11 +1,13 @@
+import { MORE_MISFIT_SETS } from './sets-more.js';
+
 /** Built-in Misfit sets. `odd` is the answer; the server shuffles it in among `others` every round. */
-export interface OddSet {
+export interface MisfitSet {
   odd: string;
   others: [string, string, string];
   reason: string;
 }
 
-export const MISFIT_SETS: OddSet[] = [
+const BASE_SETS: MisfitSet[] = [
   { odd: 'Pluto', others: ['Mars', 'Venus', 'Saturn'], reason: 'The others are planets. Pluto is a dwarf planet.' },
   { odd: 'Whale', others: ['Shark', 'Tuna', 'Salmon'], reason: 'The others are fish. A whale is a mammal.' },
   { odd: 'Tomato', others: ['Carrot', 'Potato', 'Onion'], reason: 'The others grow underground.' },
@@ -51,3 +53,5 @@ export const MISFIT_SETS: OddSet[] = [
   { odd: 'Dolphin', others: ['Octopus', 'Squid', 'Cuttlefish'], reason: 'The others are cephalopods with tentacles or arms.' },
   { odd: 'Hexagon', others: ['Cube', 'Sphere', 'Pyramid'], reason: 'The others are 3D shapes. A hexagon is flat.' },
 ];
+
+export const MISFIT_SETS: MisfitSet[] = [...BASE_SETS, ...MORE_MISFIT_SETS];
