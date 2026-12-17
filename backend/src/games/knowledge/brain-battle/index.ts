@@ -10,7 +10,8 @@ import type { GameContext, GameInstance, GameModule } from '../../../game-engine
 import { shuffle, type QuestionRecord } from '../../../services/content.js';
 import { checkAnswer, correctAnswerText, speedScore } from './scoring.js';
 
-export const REVEAL_MS = 7000;
+/** The reveal also shows the scoreboard, so it stays up a little longer. */
+export const REVEAL_MS = 9000;
 
 interface Submission {
   correct: boolean;

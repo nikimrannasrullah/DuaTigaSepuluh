@@ -9,6 +9,7 @@ import { getAudio } from '../../../audio/AudioManager';
 import { DrawingSurface } from './surface';
 import { useDrawingSync } from './useDrawingSync';
 import { InkMeter, WordClue, WordHint } from './Hint';
+import { PhoneRankLine } from '../../common/RoundScreens';
 
 const FLUSH_MS = 50;
 
@@ -45,6 +46,7 @@ export function DrawGuessController(props: ControllerProps<DrawGuessPlayerView>)
         ) : (
           <p className="mt-6 text-muted">{view.role === 'drawer' ? 'Nobody guessed it this time.' : 'Better luck next round!'}</p>
         )}
+        <PhoneRankLine rank={view.rank} score={view.score} />
       </div>
     );
   }

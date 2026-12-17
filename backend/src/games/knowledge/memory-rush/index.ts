@@ -4,7 +4,8 @@ import { speedScore } from '../brain-battle/scoring.js';
 import { buildChallenge, itemCount, kindForRound, type BuiltChallenge } from './challenges.js';
 
 export const ANSWER_MS = 12000;
-export const REVEAL_MS = 5000;
+/** The reveal also shows the scoreboard, so it stays up a little longer. */
+export const REVEAL_MS = 8000;
 
 /** Memorise time grows a little with the number of items (and sequences get a beat per item). */
 export function memoriseMs(c: BuiltChallenge): number {

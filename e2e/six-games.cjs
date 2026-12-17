@@ -66,6 +66,8 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
       await p.getByTestId('cw-submit').click();
     }
     await host.getByTestId('cw-answer').waitFor({ timeout: 10000 });
+    await host.getByTestId('reveal-scoreboard').waitFor({ timeout: 5000 });
+    if (r === 1) await host.waitForTimeout(1200);
     if (r === 1) await host.screenshot({ path: `${shots}/30-cw-reveal.png` });
     log('closest wins round', r, 'answer', (await host.getByTestId('cw-answer').innerText()).trim());
   }
@@ -86,6 +88,11 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
     if (await host.getByTestId('mr-memorise').isVisible()) throw new Error('items still visible during question');
     for (const [i, p] of phones.entries()) await p.getByTestId(`mr-choice-${i}`).click();
     await phones[0].getByTestId('mr-result').waitFor({ timeout: 10000 });
+    await host.getByTestId('reveal-scoreboard').waitFor({ timeout: 5000 });
+    if (r === 1) {
+      await host.waitForTimeout(1200);
+      await host.screenshot({ path: `${shots}/32b-mr-reveal.png` });
+    }
     log('memory rush round', r, 'question:', (await host.getByTestId('mr-question').innerText()).trim());
   }
   await until(finished);

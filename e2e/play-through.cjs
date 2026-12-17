@@ -99,14 +99,17 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
       }
     }
     await phones[0].getByTestId('bb-result').waitFor({ timeout: 15000 });
+    // The answer reveal shows the scoreboard on the same screen (no separate leaderboard step).
+    await host.getByTestId('reveal-scoreboard').waitFor({ timeout: 5000 });
+    await phones[0].getByTestId('phone-rank-line').waitFor({ timeout: 5000 });
     if (q === 1) {
-      await host.waitForTimeout(700);
+      await host.waitForTimeout(1200);
       await host.screenshot({ path: `${shots}/08-bb-reveal.png` });
       await phones[0].screenshot({ path: `${shots}/09-phone-bb-result.png` });
     }
     log('question', q, 'answered and revealed');
     await host.getByTestId('answer-progress').waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
-    // No leaderboard between questions: it only appears on the final results screen.
+    // No separate leaderboard step between questions: the scoreboard rides on the reveal screen.
     if (await host.getByRole('heading', { name: 'Leaderboard' }).isVisible().catch(() => false)) throw new Error('leaderboard shown between questions');
   }
   await host.getByRole('heading', { name: 'Leaderboard' }).waitFor({ timeout: 15000 });
@@ -167,6 +170,8 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
       await g.getByTestId('guess-submit').click();
     }
     await host.getByTestId('dg-word').waitFor({ timeout: 10000 });
+    await host.getByTestId('reveal-scoreboard').waitFor({ timeout: 5000 });
+    if (turn === 1) await host.waitForTimeout(1000);
     if (turn === 1) await host.screenshot({ path: `${shots}/15-dg-reveal.png` });
     log('turn', turn, 'guessed by all');
   }
