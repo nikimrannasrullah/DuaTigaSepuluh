@@ -17,3 +17,4 @@ export * from './games/bluff-it';
 export * from './games/most-likely';
 export * from './games/stop-the-clock';
 export * from './games/colour-clash';
+export * from './format';
