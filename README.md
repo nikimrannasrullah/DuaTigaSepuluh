@@ -15,23 +15,29 @@ DuaTigaSepuluh runs on a laptop, PC or small server. The **host screen** (a TV, 
 the questions, the drawings and the scores. **Players** scan a QR code or type a four-letter room code on their phone
 and use it as a controller. Rooms take **2 to 30 players**.
 
-The platform has three collections, and **every game listed below is playable**.
+The platform has three collections, and **all twenty games are playable**.
 
 | Collection | Game | Players |
 | --- | --- | --- |
 | 🧠 Knowledge | **Brain Battle**: fast multiple-choice quiz, points for speed | 1–30 |
 | | **Closest Wins**: estimation questions with a number answer; the closest guess wins, exact answers get a bonus | 1–30 |
 | | **Memory Rush**: items flash up, then vanish; answer a question about what you saw (missing item, count, order or colour) | 1–30 |
+| | **Misfit**: four things appear; tap the one that doesn't belong, then see why | 1–30 |
+| | **Rank It**: put four things in order (oldest to newest, smallest to largest…); every item in the right place scores | 1–30 |
 | | **Emoji Decode**: crack movies, songs, peribahasa, phrases, food and places from a row of emojis (283 puzzles) | 1–30 |
 | | **Hive Mind**: answer prompts like “a yellow fruit” and score for matching everyone else; the room leader merges answers that mean the same thing (236 prompts) | 2–30 |
 | 🎨 Creative | **Draw & Guess**: one player draws on their phone, everyone else guesses with an optional subtle clue. Twist: limited-ink turns allow only 5 lines | 2–30 |
 | | **Caption Battle**: everyone captions the same silly emoji scene, then votes for the best (no self-votes) | 3–30 |
 | | **Story Chain**: build a story together; each round everyone writes the next line, the room votes, and the winning line joins the story | 3–30 |
+| | **Bluff It**: a true fact has a blank; everyone writes a believable fake, then picks the real answer. Points for finding the truth and for every player you fool | 3–30 |
+| | **Most Likely To**: a silly prompt appears and everyone secretly votes for a player; siding with the crowd scores | 3–30 |
 | | **Fake Artist**: everyone adds one line to a shared drawing; one faker doesn't know the word. Catch them, or they steal the round by guessing it (315 words) | 3–12 |
 | | **Odd One Out**: everyone gets the same word except one player; give one-word clues and vote out the odd one (380 word pairs) | 3–16 |
 | ⚡ Arcade | **Reaction Rush**: wait for green, tap first, don't jump the gun | 1–30 |
 | | **Tap Frenzy**: short bursts of furious tapping; “Left Right” rounds only count alternating taps | 1–30 |
 | | **Pattern Memory**: four coloured pads light up in a pattern that grows every round; repeat it on your phone | 1–30 |
+| | **Stop the Clock**: a stopwatch starts, then vanishes; stop it as close to the target time as you can | 1–30 |
+| | **Colour Clash**: colour words painted in the wrong colours; tap the paint colour (or the word, in word rounds) | 1–30 |
 | | **Bomb Pass**: a ticking bomb with a secret fuse; answer a quick question to pass it on (526 questions plus endless quick maths) | 2–30 |
 
 Games with word or question pools remember what a room has already used, so playing again in the same room
@@ -317,7 +323,8 @@ If you find a security problem, please open a private security advisory on GitHu
 npm run typecheck       # TypeScript checks for shared, backend and frontend
 npm test                # backend unit tests (Vitest): rooms, reconnects, scoring and each game's flow
 npm run e2e             # browser play-through of Brain Battle, Draw & Guess and Reaction Rush with 1 host + 3 phones
-npm run e2e:six         # browser play-through of the other six games (both need a running server)
+npm run e2e:six         # browser play-through of the next six games (both need a running server)
+npm run e2e:party       # browser play-through of Misfit, Rank It, Bluff It, Most Likely To, Stop the Clock, Colour Clash
 npm run e2e:five        # browser play-through of Emoji Decode, Hive Mind, Odd One Out, Fake Artist and Bomb Pass
 npm run test:load       # 30 players in one room, a 31st is rejected (needs a running server)
 ```

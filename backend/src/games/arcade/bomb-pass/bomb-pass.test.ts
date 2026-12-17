@@ -41,7 +41,8 @@ describe('Bomb Pass', () => {
       if (!passed) await vi.advanceTimersByTimeAsync(10);
     }
     if (passed) expect(room.scores.get(first)).toBe(BOMB_CORRECT_POINTS);
-    await vi.advanceTimersByTimeAsync(FUSES.short[1] * 1000 + 10);
+    // The fuse is random (15–30 s on short): step through time until it goes off.
+    for (let s = 0; s <= FUSES.short[1] && transport.last('host-socket', 'game:host').phase !== 'boom'; s++) await vi.advanceTimersByTimeAsync(1000);
     host = transport.last('host-socket', 'game:host');
     expect(host.phase).toBe('boom');
     const loser = host.boom.loser.playerId;

@@ -22,7 +22,13 @@ export type GameId =
   | 'odd-one-out'
   | 'emoji-decode'
   | 'hive-mind'
-  | 'bomb-pass';
+  | 'bomb-pass'
+  | 'misfit'
+  | 'rank-it'
+  | 'bluff-it'
+  | 'most-likely'
+  | 'stop-the-clock'
+  | 'colour-clash';
 
 export interface GameMeta {
   id: GameId;
@@ -394,6 +400,138 @@ export const GAME_CATALOG: GameMeta[] = [
         ],
         default: 'medium',
       },
+    ],
+  },
+  {
+    id: 'misfit',
+    collection: 'knowledge',
+    name: 'Misfit',
+    tagline: 'Three belong. One is the misfit.',
+    description: 'Four things appear. Spot the one that does not fit with the others before everyone else does.',
+    minPlayers: 1,
+    maxPlayers: 30,
+    duration: '4–8 min',
+    instructions: [
+      'Four things appear on the big screen.',
+      'Three of them share something. Tap the one that does not belong.',
+      'Right and fast scores the most. The reason is revealed after each round.',
+    ],
+    controls: 'Tap the odd one out.',
+    settings: [
+      { key: 'rounds', label: 'Rounds', type: 'number', min: 5, max: 20, step: 1, default: 8 },
+      { key: 'questionTime', label: 'Time per round', type: 'number', min: 10, max: 30, step: 5, default: 15, unit: 's' },
+    ],
+  },
+  {
+    id: 'rank-it',
+    collection: 'knowledge',
+    name: 'Rank It',
+    tagline: 'Put it in order. If you can.',
+    description: 'Four things, one ranking. Sort them by size, age, speed or height. Every item in the right spot scores.',
+    minPlayers: 1,
+    maxPlayers: 30,
+    duration: '4–10 min',
+    instructions: [
+      'Four things appear with a ranking, like “oldest to newest”.',
+      'Tap them on your phone in the order you think is right, then lock it in.',
+      'Every item in the right place scores. A perfect order earns a bonus, more if you are quick.',
+    ],
+    controls: 'Tap the items in order, then press Lock in.',
+    settings: [
+      { key: 'rounds', label: 'Rounds', type: 'number', min: 3, max: 15, step: 1, default: 6 },
+      { key: 'questionTime', label: 'Time per round', type: 'number', min: 20, max: 60, step: 5, default: 30, unit: 's' },
+    ],
+  },
+  {
+    id: 'bluff-it',
+    collection: 'creative',
+    name: 'Bluff It',
+    tagline: 'Fake the facts. Find the truth.',
+    description: 'A strange but true fact has a blank. Everyone writes a believable fake answer, then tries to pick the real one.',
+    minPlayers: 3,
+    maxPlayers: 30,
+    duration: '6–15 min',
+    instructions: [
+      'A true fact appears with a word missing.',
+      'Write a fake answer that sounds real enough to fool everyone.',
+      'Then pick the real answer. Finding the truth scores, and so does every player you fool.',
+    ],
+    controls: 'Type a fake answer, then tap the one you think is true.',
+    settings: [
+      { key: 'rounds', label: 'Rounds', type: 'number', min: 3, max: 8, step: 1, default: 4 },
+      { key: 'writeTime', label: 'Writing time', type: 'number', min: 30, max: 90, step: 5, default: 45, unit: 's' },
+      { key: 'voteTime', label: 'Picking time', type: 'number', min: 15, max: 45, step: 5, default: 20, unit: 's' },
+    ],
+  },
+  {
+    id: 'most-likely',
+    collection: 'creative',
+    name: 'Most Likely To',
+    tagline: 'Who in this room would do that?',
+    description: 'A silly prompt appears and everyone secretly votes for the player who fits it best. Side with the crowd to score.',
+    minPlayers: 3,
+    maxPlayers: 30,
+    duration: '4–10 min',
+    instructions: [
+      'A prompt appears, like “Who is most likely to fall asleep at a party?”.',
+      'Secretly vote for any other player on your phone.',
+      'Vote with the majority to score. The player with the most votes wins the title (and a few points).',
+    ],
+    controls: 'Tap a player to vote.',
+    settings: [
+      { key: 'rounds', label: 'Rounds', type: 'number', min: 3, max: 12, step: 1, default: 6 },
+      { key: 'voteTime', label: 'Voting time', type: 'number', min: 10, max: 30, step: 5, default: 15, unit: 's' },
+    ],
+  },
+  {
+    id: 'stop-the-clock',
+    collection: 'arcade',
+    name: 'Stop the Clock',
+    tagline: 'Count in your head. Stop it dead on.',
+    description: 'A stopwatch starts, then disappears. Stop it on your phone as close to the target time as you can.',
+    minPlayers: 1,
+    maxPlayers: 30,
+    duration: '2–5 min',
+    instructions: [
+      'Each round shows a target time, like 7.00 seconds.',
+      'The stopwatch starts, then vanishes after a moment. Keep counting in your head.',
+      'Press STOP when you think it hits the target. The closest stop wins the round.',
+    ],
+    controls: 'Press the STOP button once.',
+    settings: [
+      { key: 'rounds', label: 'Rounds', type: 'number', min: 3, max: 10, step: 1, default: 5 },
+      {
+        key: 'visibleFor',
+        label: 'Clock visible for',
+        type: 'select',
+        options: [
+          { value: '1', label: '1 second' },
+          { value: '2', label: '2 seconds' },
+          { value: '3', label: '3 seconds' },
+        ],
+        default: '2',
+        help: 'How long the stopwatch shows before it disappears.',
+      },
+    ],
+  },
+  {
+    id: 'colour-clash',
+    collection: 'arcade',
+    name: 'Colour Clash',
+    tagline: 'Your eyes say one thing. Your brain says another.',
+    description: 'Colour words painted in the wrong colours. Tap the right one fast without letting the word trick you.',
+    minPlayers: 1,
+    maxPlayers: 30,
+    duration: '2–5 min',
+    instructions: [
+      'A colour word appears painted in a colour, like the word RED in blue paint.',
+      '“Ink” rounds: tap the paint colour. “Word” rounds: tap what the word says.',
+      'Right answers score, wrong ones cost points. The best three each round earn a bonus.',
+    ],
+    controls: 'Tap one of the four colour buttons, as fast as you can.',
+    settings: [
+      { key: 'rounds', label: 'Rounds', type: 'number', min: 2, max: 6, step: 1, default: 4 },
+      { key: 'roundTime', label: 'Round length', type: 'number', min: 15, max: 40, step: 5, default: 20, unit: 's' },
     ],
   },
 ];

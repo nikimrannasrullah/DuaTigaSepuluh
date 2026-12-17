@@ -25,6 +25,12 @@ const ALL_GAMES: { id: string; collection: string; name: string; description: st
   { id: 'fake-artist', collection: 'creative', name: 'Fake Artist', description: 'Draw one line each and find the faker.' },
   { id: 'odd-one-out', collection: 'creative', name: 'Odd One Out', description: 'One-word clues to find who has a different word.' },
   { id: 'bomb-pass', collection: 'arcade', name: 'Bomb Pass', description: 'Answer quick questions to pass the ticking bomb.' },
+  { id: 'misfit', collection: 'knowledge', name: 'Misfit', description: 'Spot the one that does not belong.' },
+  { id: 'rank-it', collection: 'knowledge', name: 'Rank It', description: 'Put four things in the right order.' },
+  { id: 'bluff-it', collection: 'creative', name: 'Bluff It', description: 'Write fake answers and find the true one.' },
+  { id: 'most-likely', collection: 'creative', name: 'Most Likely To', description: 'Vote for the friend who fits the prompt best.' },
+  { id: 'stop-the-clock', collection: 'arcade', name: 'Stop the Clock', description: 'Stop a hidden stopwatch on the target time.' },
+  { id: 'colour-clash', collection: 'arcade', name: 'Colour Clash', description: 'Tap the right colour, not the word.' },
 ];
 
 async function main() {

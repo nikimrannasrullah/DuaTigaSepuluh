@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { Lightbulb, Target } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import type { ClosestWinsHostView } from '@dts/shared';
+import { formatNumber, isYearQuestion, type ClosestWinsHostView } from '@dts/shared';
 import type { HostGameProps } from '../../types';
 import { TimerBar } from '../../../components/TimerBar';
 import { Avatar } from '../../../components/Avatar';
@@ -9,7 +9,8 @@ import { useMusic } from '../../../audio/useAudio';
 import { getAudio } from '../../../audio/AudioManager';
 import { AnsweredChips, HostRoundLeaderboard, RevealScoreboardColumn } from '../../common/RoundScreens';
 
-export const fmt = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+/** Thousands separators, except for years (1939, not 1,939). */
+export const fmt = (n: number, year = false) => formatNumber(n, { year });
 
 export function ClosestWinsHost({ view, room, offset }: HostGameProps<ClosestWinsHostView>) {
   const { phase, question: q, reveal } = view;
@@ -25,6 +26,7 @@ export function ClosestWinsHost({ view, room, offset }: HostGameProps<ClosestWin
 
   if (phase === 'leaderboard') return <HostRoundLeaderboard entries={view.leaderboard} last={view.round === view.totalRounds} />;
 
+  const year = isYearQuestion(q.text, q.unit);
   const max = reveal ? Math.max(...reveal.results.map((r) => r.diff), 1) : 1;
   return (
     <div className={`mx-auto ${phase === 'reveal' ? 'max-w-7xl' : 'max-w-5xl'}`}>
@@ -50,7 +52,7 @@ export function ClosestWinsHost({ view, room, offset }: HostGameProps<ClosestWin
         reveal && (
           <div className="mt-8">
             <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mx-auto flex w-fit items-center gap-3 rounded-3xl bg-success px-8 py-4 font-display text-5xl font-bold text-bg" data-testid="cw-answer">
-              <Target className="size-10" /> {fmt(reveal.answer)} {q.unit}
+              <Target className="size-10" /> {fmt(reveal.answer, year)} {q.unit}
             </motion.div>
             {reveal.explanation && (
               <p className="mx-auto mt-4 flex max-w-3xl items-start justify-center gap-2 text-lg text-muted">
@@ -64,7 +66,7 @@ export function ClosestWinsHost({ view, room, offset }: HostGameProps<ClosestWin
                   <span className="w-8 text-center font-display text-2xl font-bold text-muted">{r.place}</span>
                   <Avatar name={r.nickname} color={r.color} size={32} />
                   <span className="w-36 truncate font-semibold">{r.nickname}</span>
-                  <span className="w-32 text-right font-display text-xl font-bold tabular-nums">{fmt(r.guess)}</span>
+                  <span className="w-32 text-right font-display text-xl font-bold tabular-nums">{fmt(r.guess, year)}</span>
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/5">
                     <div className="h-full rounded-full bg-cyan" style={{ width: `${Math.max(4, 100 - (r.diff / max) * 96)}%` }} />
                   </div>
