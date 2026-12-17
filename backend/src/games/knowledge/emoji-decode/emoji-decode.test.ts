@@ -26,7 +26,7 @@ describe('Emoji Decode', () => {
       expect(host.phase).toBe('question');
       expect(JSON.stringify(host)).not.toContain('correctIndex');
       seen.push(host.puzzle.id);
-      const pa = transport.last(a.socketId, 'game:player');
+      const pa = transport.last(a.socketId!, 'game:player');
       // Find the right answer through a correct reveal: A answers 0, B answers 1.
       room.handleInput(a.id, 'answer', { round, choice: 0 });
       room.handleInput(b.id, 'answer', { round, choice: 1 });

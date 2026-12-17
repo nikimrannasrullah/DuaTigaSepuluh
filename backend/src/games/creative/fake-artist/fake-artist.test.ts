@@ -16,10 +16,10 @@ describe('Fake Artist', () => {
     const { room, transport } = makeRoom({ random: Math.random });
     const ps = ['A', 'B', 'C'].map((n, i) => room.join(n, `s${i}`)).map((r) => (r.ok ? r.player : null)!);
     await startGame(room, vi, 'fake-artist', { rounds: 1, laps: 1, turnTime: 20, voteTime: 40 });
-    const views = ps.map((p) => transport.last(p.socketId, 'game:player'));
+    const views = ps.map((p) => transport.last(p.socketId!, 'game:player'));
     const faker = ps[views.findIndex((v) => v.role === 'faker')];
     const word = views.find((v) => v.role === 'artist').word;
-    expect(transport.last(faker.socketId, 'game:player').word).toBeNull();
+    expect(transport.last(faker.socketId!, 'game:player').word).toBeNull();
     expect(JSON.stringify(transport.last('host-socket', 'game:host'))).not.toContain(word);
     let host = transport.last('host-socket', 'game:host');
     expect(host.seats[0].playerId).not.toBe(faker.id); // faker never goes first

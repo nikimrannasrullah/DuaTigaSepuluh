@@ -28,10 +28,10 @@ describe('Bomb Pass', () => {
     let host = transport.last('host-socket', 'game:host');
     const first = host.holder.playerId;
     const holder = ps.find((p) => p.id === first)!;
-    const view = transport.last(holder.socketId, 'game:player');
+    const view = transport.last(holder.socketId!, 'game:player');
     expect(view.holding).toBe(true);
     const other = ps.find((p) => p.id !== first)!;
-    expect(transport.last(other.socketId, 'game:player').question).toBeNull();
+    expect(transport.last(other.socketId!, 'game:player').question).toBeNull();
     // Wrong answers lock the holder out, so try every choice with pauses until one passes.
     let passed = false;
     for (let c = 0; c < 3 && !passed; c++) {

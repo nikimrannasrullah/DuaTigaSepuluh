@@ -17,6 +17,16 @@ import { TapFrenzyHost } from './arcade/tap-frenzy/Host';
 import { TapFrenzyController } from './arcade/tap-frenzy/Controller';
 import { PatternMemoryHost } from './arcade/pattern-memory/Host';
 import { PatternMemoryController } from './arcade/pattern-memory/Controller';
+import { EmojiDecodeHost } from './knowledge/emoji-decode/Host';
+import { EmojiDecodeController } from './knowledge/emoji-decode/Controller';
+import { HiveMindHost } from './knowledge/hive-mind/Host';
+import { HiveMindController } from './knowledge/hive-mind/Controller';
+import { FakeArtistHost } from './creative/fake-artist/Host';
+import { FakeArtistController } from './creative/fake-artist/Controller';
+import { OddOneOutHost } from './creative/odd-one-out/Host';
+import { OddOneOutController } from './creative/odd-one-out/Controller';
+import { BombPassHost } from './arcade/bomb-pass/Host';
+import { BombPassController } from './arcade/bomb-pass/Controller';
 
 /** Each game module ships its own host screen and its own phone controller. */
 export const GAME_UI: GameUIRegistry = {
@@ -29,4 +39,9 @@ export const GAME_UI: GameUIRegistry = {
   'reaction-rush': { Host: ReactionHost, Controller: ReactionController },
   'tap-frenzy': { Host: TapFrenzyHost, Controller: TapFrenzyController },
   'pattern-memory': { Host: PatternMemoryHost, Controller: PatternMemoryController },
+  'emoji-decode': { Host: EmojiDecodeHost, Controller: EmojiDecodeController },
+  'hive-mind': { Host: HiveMindHost, Controller: HiveMindController },
+  'fake-artist': { Host: FakeArtistHost, Controller: FakeArtistController },
+  'odd-one-out': { Host: OddOneOutHost, Controller: OddOneOutController },
+  'bomb-pass': { Host: BombPassHost, Controller: BombPassController },
 };

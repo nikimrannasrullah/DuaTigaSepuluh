@@ -18,7 +18,7 @@ describe('Odd One Out', () => {
     const { room, transport } = makeRoom({ random: Math.random });
     const ps = ['A', 'B', 'C', 'D'].map((n, i) => room.join(n, `s${i}`)).map((r) => (r.ok ? r.player : null)!);
     await startGame(room, vi, 'odd-one-out', { rounds: 2, clueTime: 40, voteTime: 60 });
-    const words = ps.map((p) => transport.last(p.socketId, 'game:player').word as string);
+    const words = ps.map((p) => transport.last(p.socketId!, 'game:player').word as string);
     const odd = ps.find((p, i) => words.filter((w) => w === words[i]).length === 1)!;
     expect(odd).toBeTruthy();
     expect(JSON.stringify(transport.last('host-socket', 'game:host'))).not.toContain(words[0]);

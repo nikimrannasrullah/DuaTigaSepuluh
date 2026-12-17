@@ -37,7 +37,7 @@ describe('Hive Mind', () => {
     room.handleInput(b.id, 'merge', { round: 1, from: lemon.id, into: banana.id }); // B is not the leader
     await flush();
     expect(transport.last('host-socket', 'game:host').groups).toHaveLength(3);
-    expect(transport.last(a.socketId, 'game:player').isLeader).toBe(true);
+    expect(transport.last(a.socketId!, 'game:player').isLeader).toBe(true);
     room.handleInput(a.id, 'merge', { round: 1, from: lemon.id, into: banana.id });
     room.handleInput(a.id, 'done', { round: 1 });
     await flush();
