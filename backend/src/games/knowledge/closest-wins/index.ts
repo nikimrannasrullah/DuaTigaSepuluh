@@ -4,7 +4,8 @@ import type { QuestionRecord } from '../../../services/content.js';
 import { placeRank } from '../../../scoring/scoreboard.js';
 import { closestPoints, parseGuess } from './scoring.js';
 
-export const REVEAL_MS = 8000;
+/** The reveal also shows the scoreboard, so it stays up a little longer. */
+export const REVEAL_MS = 10000;
 
 class ClosestWins implements GameInstance {
   private questions: QuestionRecord[] = [];

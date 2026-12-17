@@ -7,7 +7,7 @@ import { TimerBar } from '../../../components/TimerBar';
 import { useMusic } from '../../../audio/useAudio';
 import { getAudio } from '../../../audio/AudioManager';
 import { CHOICE_STYLES } from '../brain-battle/choices';
-import { AnsweredChips, HostRoundLeaderboard } from '../../common/RoundScreens';
+import { AnsweredChips, HostRoundLeaderboard, RevealScoreboard } from '../../common/RoundScreens';
 import { MemoryItems } from './Items';
 
 export const KIND_LABEL = { missing: 'Spot the missing one', count: 'Count them', order: 'Remember the order', color: 'Remember the colours' } as const;
@@ -53,12 +53,12 @@ export function MemoryRushHost({ view, room, offset }: HostGameProps<MemoryRushH
               <TimerBar deadline={view.deadline} total={view.answerTime} offset={offset} color="#8B5CF6" ticks large />
             </div>
           )}
-          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+          <div className={`${reveal ? 'mt-6' : 'mt-10'} grid gap-4 sm:grid-cols-2`}>
             {view.choices.map((c, i) => {
               const st = CHOICE_STYLES[i];
               const correct = reveal?.correctIndex === i;
               return (
-                <div key={c} className={`flex items-center gap-4 rounded-3xl p-6 ${st.bg} ${st.text} ${reveal && !correct ? 'opacity-30' : ''} ${correct ? 'ring-4 ring-white' : ''}`}>
+                <div key={c} className={`flex items-center gap-4 rounded-3xl ${reveal ? 'p-4' : 'p-6'} ${st.bg} ${st.text} ${reveal && !correct ? 'opacity-30' : ''} ${correct ? 'ring-4 ring-white' : ''}`}>
                   <st.icon className="size-9 shrink-0 fill-current opacity-80" />
                   <span className="flex-1 font-display text-3xl font-semibold">{c}</span>
                   {reveal && <span className="font-display text-3xl font-bold">{reveal.distribution[i]}</span>}
@@ -69,11 +69,12 @@ export function MemoryRushHost({ view, room, offset }: HostGameProps<MemoryRushH
           </div>
           {phase === 'question' && <div className="mt-8"><AnsweredChips players={room.players} doneIds={view.answeredIds} /></div>}
           {phase === 'reveal' && view.items && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-8 text-center">
-              <div className="label mb-3">What you saw</div>
-              <div className="flex flex-wrap justify-center gap-2 text-4xl">{view.items.map((it, i) => <span key={i}>{it.symbol}</span>)}</div>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-6 text-center">
+              <div className="label mb-2">What you saw</div>
+              <div className="flex flex-wrap justify-center gap-2 text-3xl">{view.items.map((it, i) => <span key={i}>{it.symbol}</span>)}</div>
             </motion.div>
           )}
+          {phase === 'reveal' && <RevealScoreboard entries={view.leaderboard} last={view.round === view.totalRounds} className="mt-6" />}
         </div>
       )}
     </div>

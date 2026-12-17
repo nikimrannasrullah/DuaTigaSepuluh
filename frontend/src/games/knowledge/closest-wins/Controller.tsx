@@ -6,7 +6,7 @@ import type { ControllerProps } from '../../types';
 import { TimerBar } from '../../../components/TimerBar';
 import { Button } from '../../../components/Button';
 import { getAudio } from '../../../audio/AudioManager';
-import { PhoneRank, PhoneWaiting } from '../../common/RoundScreens';
+import { PhoneRank, PhoneRankLine, PhoneWaiting } from '../../common/RoundScreens';
 import { fmt } from './Host';
 
 export function ClosestWinsController({ view, send, offset, room }: ControllerProps<ClosestWinsPlayerView>) {
@@ -32,6 +32,7 @@ export function ClosestWinsController({ view, send, offset, room }: ControllerPr
         ) : (
           <p className="mt-4 text-lg text-muted">No guess this time.</p>
         )}
+        <PhoneRankLine rank={view.rank} score={view.score} />
       </motion.div>
     );
   }
