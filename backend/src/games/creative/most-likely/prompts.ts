@@ -1,5 +1,7 @@
+import { MORE_MOST_LIKELY_PROMPTS } from './prompts-more.js';
+
 /** Built-in Most Likely To prompts. Light-hearted and safe for family game nights. */
-export const MOST_LIKELY_PROMPTS: string[] = [
+const BASE_PROMPTS: string[] = [
   'Who is most likely to fall asleep at a party?',
   'Who is most likely to become famous?',
   'Who is most likely to forget their own birthday?',
@@ -41,3 +43,5 @@ export const MOST_LIKELY_PROMPTS: string[] = [
   'Who is most likely to get the giggles during a serious moment?',
   'Who is most likely to win a staring contest?',
 ];
+
+export const MOST_LIKELY_PROMPTS: string[] = [...new Set([...BASE_PROMPTS, ...MORE_MOST_LIKELY_PROMPTS])];

@@ -1,3 +1,5 @@
+import { MORE_RANK_SETS } from './sets-more.js';
+
 /** Built-in Rank It sets. `items` are listed in the correct order (first place first); the server shuffles them. */
 export interface RankSet {
   prompt: string;
@@ -11,7 +13,7 @@ export interface RankItem {
   value: string;
 }
 
-export const RANK_SETS: RankSet[] = [
+const BASE_SETS: RankSet[] = [
   {
     prompt: 'Planets: smallest to largest',
     ends: ['Smallest', 'Largest'],
@@ -133,3 +135,5 @@ export const RANK_SETS: RankSet[] = [
     items: [{ label: 'Mercury', value: '88 Earth days' }, { label: 'Earth', value: '365 days' }, { label: 'Mars', value: '687 Earth days' }, { label: 'Jupiter', value: 'about 4,333 Earth days' }],
   },
 ];
+
+export const RANK_SETS: RankSet[] = [...BASE_SETS, ...MORE_RANK_SETS];
