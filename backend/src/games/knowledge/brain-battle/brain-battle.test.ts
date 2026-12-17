@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeRoom, startGame, flush } from '../../../../test/helpers.js';
 import { checkAnswer, speedScore } from './scoring.js';
-import { REVEAL_MS } from './index.js';
+import { REVEAL_MS, shuffleChoices } from './index.js';
 import { SAMPLE_QUESTIONS } from '../../../../test/helpers.js';
 
 beforeEach(() => vi.useFakeTimers());
@@ -32,6 +32,49 @@ describe('Brain Battle scoring', () => {
   });
 });
 
+describe('Brain Battle answer shuffling', () => {
+  const [mc, tf] = SAMPLE_QUESTIONS;
+  // Small seeded PRNG so the test is repeatable.
+  const seeded = (seed: number) => () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
+
+  it('keeps the same choices and still marks the right one correct', () => {
+    const random = seeded(7);
+    for (let i = 0; i < 50; i++) {
+      const s = shuffleChoices(mc, random);
+      expect([...s.choices!].sort()).toEqual([...mc.choices!].sort());
+      expect(s.choices![s.answer as number]).toBe('Pacific');
+      expect(checkAnswer(s, { choice: s.answer as number })!.correct).toBe(true);
+      expect(checkAnswer(s, { choice: ((s.answer as number) + 1) % 4 })!.correct).toBe(false);
+    }
+  });
+
+  it('puts the correct answer in every position, not mostly the first', () => {
+    const random = seeded(42);
+    const counts = [0, 0, 0, 0];
+    for (let i = 0; i < 400; i++) counts[shuffleChoices(mc, random).answer as number]++;
+    for (const c of counts) expect(c).toBeGreaterThan(60); // ~100 each
+  });
+
+  it('shuffles True/False too and scores them by label', () => {
+    const random = seeded(3);
+    const firsts = new Set<string>();
+    for (let i = 0; i < 40; i++) {
+      const s = shuffleChoices(tf, random);
+      expect(s.type).toBe('multiple_choice');
+      expect([...s.choices!].sort()).toEqual(['False', 'True']);
+      expect(s.choices![s.answer as number]).toBe('True');
+      firsts.add(s.choices![0]);
+    }
+    expect(firsts).toEqual(new Set(['True', 'False']));
+  });
+
+  it('leaves typed-answer questions alone', () => {
+    const [, , num, txt] = SAMPLE_QUESTIONS;
+    expect(shuffleChoices(num, Math.random)).toBe(num);
+    expect(shuffleChoices(txt, Math.random)).toBe(txt);
+  });
+});
+
 describe('Brain Battle game flow', () => {
   it('scores server-side, locks answers, hides the answer until reveal, and finishes', async () => {
     const { room, transport } = makeRoom();
@@ -40,25 +83,26 @@ describe('Brain Battle game flow', () => {
     if (!a.ok || !b.ok) throw new Error();
     await startGame(room, vi, 'brain-battle', { rounds: 5, questionTime: 20 });
 
-    // Question 1 (multiple choice, answer index 1)
+    // Question 1 (multiple choice). The test room's random() is 0.5, which shuffles
+    // Atlantic/Pacific/Indian/Arctic into Atlantic/Arctic/Pacific/Indian: Pacific is now index 2.
     const hostView = transport.last('host-socket', 'game:host');
     expect(hostView.phase).toBe('question');
     expect(JSON.stringify(hostView)).not.toContain('"answer"');
     expect(hostView.reveal).toBeNull();
     const pView = transport.last('sa', 'game:player');
-    expect(pView.question.choices).toHaveLength(4);
+    expect(pView.question.choices).toEqual(['Atlantic', 'Arctic', 'Pacific', 'Indian']);
     expect(pView.result).toBeNull();
 
     vi.advanceTimersByTime(5000); // 15 s remaining of 20
-    room.handleInput(a.player.id, 'answer', { round: 1, choice: 1 });
+    room.handleInput(a.player.id, 'answer', { round: 1, choice: 2 });
     room.handleInput(a.player.id, 'answer', { round: 1, choice: 0 }); // second answer ignored (locked)
     await flush();
     expect(transport.last('host-socket', 'game:host').answeredIds).toEqual([a.player.id]);
-    room.handleInput(b.player.id, 'answer', { round: 1, choice: 2 }); // wrong; everyone answered → closes
+    room.handleInput(b.player.id, 'answer', { round: 1, choice: 1 }); // wrong; everyone answered → closes
     await flush();
     const reveal = transport.last('host-socket', 'game:host');
     expect(reveal.phase).toBe('reveal');
-    expect(reveal.reveal.correctIndex).toBe(1);
+    expect(reveal.reveal.correctIndex).toBe(2);
     expect(reveal.reveal.distribution).toEqual([0, 1, 1, 0]);
     expect(room.scores.get(a.player.id)).toBe(875); // 500 + round(500 × 15/20)
     expect(room.scores.get(b.player.id)).toBe(0);
