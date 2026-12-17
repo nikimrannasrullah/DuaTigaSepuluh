@@ -93,6 +93,7 @@ export interface DrawGuessPlayerView {
   myGuesses: { text: string; close: boolean }[];
   myPoints: number;
   score: number;
+  rank: number | null;
   serverNow: number;
 }
 

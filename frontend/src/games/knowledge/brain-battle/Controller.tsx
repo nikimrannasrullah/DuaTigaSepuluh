@@ -7,6 +7,7 @@ import { TimerBar } from '../../../components/TimerBar';
 import { Button } from '../../../components/Button';
 import { getAudio } from '../../../audio/AudioManager';
 import { CHOICE_STYLES } from './choices';
+import { PhoneRankLine } from '../../common/RoundScreens';
 
 export function BrainBattleController({ view, send, offset, room }: ControllerProps<BrainBattlePlayerView>) {
   const questionTime = Number(room.selectedGame?.settings.questionTime ?? 20);
@@ -55,6 +56,7 @@ export function BrainBattleController({ view, send, offset, room }: ControllerPr
         <h2 className="mt-3 text-4xl font-bold">{correct ? 'Correct!' : view.answered ? 'Not quite' : "Time's up"}</h2>
         {correct && <div className="mt-2 font-display text-3xl font-bold text-success">+{r!.points}</div>}
         {!correct && r && <p className="mt-3 text-lg text-muted">Answer: <span className="font-semibold text-ink">{r.correctText}</span></p>}
+        <PhoneRankLine rank={view.rank} score={view.score} />
       </motion.div>
     );
   }

@@ -6,7 +6,7 @@ import type { ControllerProps } from '../../types';
 import { TimerBar } from '../../../components/TimerBar';
 import { getAudio } from '../../../audio/AudioManager';
 import { CHOICE_STYLES } from '../brain-battle/choices';
-import { PhoneRank, PhoneWaiting } from '../../common/RoundScreens';
+import { PhoneRank, PhoneRankLine, PhoneWaiting } from '../../common/RoundScreens';
 import { MemoryItems } from './Items';
 
 export function MemoryRushController({ view, send, offset }: ControllerProps<MemoryRushPlayerView>) {
@@ -28,6 +28,7 @@ export function MemoryRushController({ view, send, offset }: ControllerProps<Mem
         {r?.correct ? <Check className="size-20 text-success" /> : <X className="size-20 text-error" />}
         <h2 className="mt-3 text-4xl font-bold">{r?.correct ? 'Correct!' : view.answered ? 'Not quite' : "Time's up"}</h2>
         {r?.correct ? <div className="mt-2 font-display text-3xl font-bold text-success">+{r.points}</div> : <p className="mt-3 text-lg text-muted">Answer: <span className="font-semibold text-ink">{r?.correctText}</span></p>}
+        <PhoneRankLine rank={view.rank} score={view.score} />
       </motion.div>
     );
   }

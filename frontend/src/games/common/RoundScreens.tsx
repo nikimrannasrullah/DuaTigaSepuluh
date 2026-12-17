@@ -15,6 +15,53 @@ export function HostRoundLeaderboard({ entries, last, title = 'Leaderboard' }: {
   );
 }
 
+/**
+ * Host: scoreboard shown on the same screen as a round's answer reveal (no separate leaderboard step).
+ * Scores already include this round's points, so each row shows its +delta and rank movement.
+ */
+export function RevealScoreboard({ entries, last, limit = 8, className = '' }: { entries: LeaderboardEntry[]; last?: boolean; limit?: number; className?: string }) {
+  const shown = entries.slice(0, limit);
+  const half = Math.ceil(shown.length / 2);
+  const twoCols = shown.length > 4;
+  return (
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className={`card p-4 ${className}`} data-testid="reveal-scoreboard">
+      <div className="mb-3 flex items-center justify-between">
+        <h3 className="font-display text-xl font-bold">Scoreboard</h3>
+        {last && <span className="text-sm text-muted">Final results coming up…</span>}
+      </div>
+      {twoCols ? (
+        <div className="grid gap-2 md:grid-cols-2">
+          <Leaderboard entries={shown.slice(0, half)} limit={half} compact />
+          <Leaderboard entries={shown.slice(half)} limit={limit} compact />
+        </div>
+      ) : (
+        <Leaderboard entries={shown} limit={limit} compact />
+      )}
+    </motion.div>
+  );
+}
+
+/** Host: scoreboard as a narrow side column (for games whose reveal already uses the full width). */
+export function RevealScoreboardColumn({ entries, last, limit = 10 }: { entries: LeaderboardEntry[]; last?: boolean; limit?: number }) {
+  return (
+    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }} className="card p-4" data-testid="reveal-scoreboard">
+      <h3 className="mb-3 font-display text-xl font-bold">Scoreboard</h3>
+      <Leaderboard entries={entries} limit={limit} compact />
+      {last && <p className="mt-3 text-center text-sm text-muted">Final results coming up…</p>}
+    </motion.div>
+  );
+}
+
+/** Phone: small rank + total line shown under a round's result. */
+export function PhoneRankLine({ rank, score }: { rank: number | null; score: number }) {
+  return (
+    <div className="mt-6 rounded-2xl bg-white/5 px-5 py-3 text-center" data-testid="phone-rank-line">
+      <span className="font-display text-2xl font-bold">#{rank ?? '–'}</span>
+      <span className="ml-3 text-muted">{score.toLocaleString()} pts</span>
+    </div>
+  );
+}
+
 /** Phone: rank between rounds. */
 export function PhoneRank({ rank, score, color = 'text-violet' }: { rank: number | null; score: number; color?: string }) {
   return (
