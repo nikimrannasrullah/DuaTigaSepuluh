@@ -14,7 +14,7 @@ export function RankItHost({ view, room, offset }: HostGameProps<RankItHostView>
   useMusic('knowledge', phase === 'question' ? 'active' : 'reveal', 'rank-it');
   usePhaseSfx(view.round, phase, (p) => (p === 'reveal' ? (reveal?.results.some((r) => r.perfect) ? 'correct' : 'score') : null));
   return (
-    <WithScoreboard show={phase === 'reveal'} entries={view.leaderboard}>
+    <WithScoreboard show={phase === 'reveal'} entries={view.leaderboard} last={view.round === view.totalRounds}>
       <div className="mx-auto max-w-5xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <span className="chip bg-purple/20 font-display text-lg text-violet">Round {view.round} / {view.totalRounds}</span>

@@ -15,7 +15,7 @@ export function MostLikelyHost({ view, room, offset }: HostGameProps<MostLikelyH
   usePhaseSfx(view.round, phase, (p) => (p === 'reveal' ? 'winner' : null));
   const top = Math.max(1, ...(tally ?? []).map((t) => t.votes));
   return (
-    <WithScoreboard show={phase === 'reveal'} entries={view.leaderboard}>
+    <WithScoreboard show={phase === 'reveal'} entries={view.leaderboard} last={view.round === view.totalRounds}>
       <div className="mx-auto max-w-5xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <span className="chip bg-pink/15 font-display text-lg text-pink">Round {view.round} / {view.totalRounds}</span>

@@ -2,12 +2,11 @@ import { motion } from 'framer-motion';
 import { Crown, Vote } from 'lucide-react';
 import { useState } from 'react';
 import type { MostLikelyPlayerView } from '@dts/shared';
-import { PhoneStanding } from '../../common/RevealBoard';
 import type { ControllerProps } from '../../types';
 import { TimerBar } from '../../../components/TimerBar';
 import { Avatar } from '../../../components/Avatar';
 import { getAudio } from '../../../audio/AudioManager';
-import { PhoneWaiting } from '../../common/RoundScreens';
+import { PhoneWaiting, PhoneRankLine } from '../../common/RoundScreens';
 
 export function MostLikelyController({ view, send, offset, room }: ControllerProps<MostLikelyPlayerView>) {
   const total = Number(room.selectedGame?.settings.voteTime ?? 15);
@@ -24,7 +23,7 @@ export function MostLikelyController({ view, send, offset, room }: ControllerPro
         <p className="mt-4 text-xl">{r?.withCrowd ? 'You sided with the crowd!' : view.myVote ? 'You went your own way.' : 'No vote this time.'}</p>
         {!!r?.votesForMe && <p className="mt-1 text-muted">{r.votesForMe} {r.votesForMe === 1 ? 'person' : 'people'} voted for you 👀</p>}
         <div className="mt-3 font-display text-4xl font-bold text-success">+{r?.points ?? 0}</div>
-        <PhoneStanding score={view.score} rank={view.rank} />
+        <PhoneRankLine rank={view.rank} score={view.score} />
       </motion.div>
     );
   }

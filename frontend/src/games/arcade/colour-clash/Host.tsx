@@ -18,7 +18,7 @@ export function ColourClashHost({ view, offset }: HostGameProps<ColourClashHostV
   const net = (l: { correct: number; wrong: number }) => l.correct * 20 - l.wrong * 15;
   const top = Math.max(1, ...view.live.map(net));
   return (
-    <WithScoreboard show={phase === 'results'} entries={view.leaderboard}>
+    <WithScoreboard show={phase === 'results'} entries={view.leaderboard} last={view.round === view.totalRounds}>
       <div className="mx-auto max-w-5xl">
         <div className="mb-6 flex items-center justify-between">
           <span className="chip bg-cyan/15 font-display text-lg text-cyan">Round {view.round} / {view.totalRounds}</span>

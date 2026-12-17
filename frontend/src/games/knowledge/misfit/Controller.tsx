@@ -2,12 +2,11 @@ import { motion } from 'framer-motion';
 import { Check, Lock, X } from 'lucide-react';
 import { useState } from 'react';
 import type { MisfitPlayerView } from '@dts/shared';
-import { PhoneStanding } from '../../common/RevealBoard';
 import type { ControllerProps } from '../../types';
 import { TimerBar } from '../../../components/TimerBar';
 import { getAudio } from '../../../audio/AudioManager';
 import { CHOICE_STYLES } from '../brain-battle/choices';
-import { PhoneWaiting } from '../../common/RoundScreens';
+import { PhoneWaiting, PhoneRankLine } from '../../common/RoundScreens';
 
 export function MisfitController({ view, send, offset, room }: ControllerProps<MisfitPlayerView>) {
   const total = Number(room.selectedGame?.settings.questionTime ?? 15);
@@ -21,7 +20,7 @@ export function MisfitController({ view, send, offset, room }: ControllerProps<M
         <h2 className="mt-3 text-4xl font-bold">{r?.correct ? 'Correct!' : view.myChoice !== null ? 'Not quite' : "Time's up"}</h2>
         {r?.correct ? <div className="mt-2 font-display text-3xl font-bold text-success">+{r.points}</div> : <p className="mt-3 text-lg text-muted">The misfit: <span className="font-semibold text-ink">{r?.correctText}</span></p>}
         {r && <p className="mt-4 text-sm text-muted">{r.reason}</p>}
-        <PhoneStanding score={view.score} rank={view.rank} />
+        <PhoneRankLine rank={view.rank} score={view.score} />
       </motion.div>
     );
   }

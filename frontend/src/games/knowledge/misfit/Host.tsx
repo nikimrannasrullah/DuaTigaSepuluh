@@ -14,7 +14,7 @@ export function MisfitHost({ view, room, offset }: HostGameProps<MisfitHostView>
   useMusic('knowledge', phase === 'question' ? 'active' : 'reveal', 'misfit');
   usePhaseSfx(view.round, phase, (p) => (p === 'reveal' ? (reveal?.results.some((r) => r.correct) ? 'correct' : 'wrong') : null));
   return (
-    <WithScoreboard show={phase === 'reveal'} entries={view.leaderboard}>
+    <WithScoreboard show={phase === 'reveal'} entries={view.leaderboard} last={view.round === view.totalRounds}>
       <div className="mx-auto max-w-5xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <span className="chip bg-purple/20 font-display text-lg text-violet">Round {view.round} / {view.totalRounds}</span>

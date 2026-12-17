@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { Check, Target } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { StopClockPlayerView } from '@dts/shared';
-import { PhoneStanding } from '../../common/RevealBoard';
+import { PhoneRankLine } from '../../common/RoundScreens';
 import type { ControllerProps } from '../../types';
 import { getAudio } from '../../../audio/AudioManager';
 import { RunningClock, secs } from './Clock';
@@ -29,7 +29,7 @@ export function StopTheClockController({ view, sendFast, offset }: ControllerPro
         <div className="font-display text-7xl font-bold text-cyan">{r?.stoppedMs != null ? secs(r.stoppedMs) : '–'}</div>
         {r?.offMs != null && <p className="mt-2 text-xl">{r.offMs <= 20 ? 'PERFECT! 🎯' : `${secs(r.offMs)} s ${r.stoppedMs! < view.targetMs ? 'early' : 'late'}`}</p>}
         <div className="mt-3 text-xl">Place <span className="font-bold">#{r?.place ?? '–'}</span> · <span className="font-bold text-success">+{r?.points ?? 0}</span></div>
-        <PhoneStanding score={view.score} rank={view.rank} />
+        <PhoneRankLine rank={view.rank} score={view.score} />
       </motion.div>
     );
   }

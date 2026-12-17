@@ -15,7 +15,7 @@ export function BluffItHost({ view, room, offset }: HostGameProps<BluffItHostVie
   useMusic('creative', phase === 'reveal' ? 'reveal' : 'active', 'bluff-it');
   usePhaseSfx(view.round, phase, (p) => (p === 'pick' ? 'timerEnd' : p === 'reveal' ? 'score' : null));
   return (
-    <WithScoreboard show={phase === 'reveal'} entries={view.leaderboard}>
+    <WithScoreboard show={phase === 'reveal'} entries={view.leaderboard} last={view.round === view.totalRounds}>
       <div className="mx-auto max-w-5xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <span className="chip bg-pink/15 font-display text-lg text-pink">Round {view.round} / {view.totalRounds}</span>

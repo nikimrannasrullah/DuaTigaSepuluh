@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Palette } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { CLASH_COLOURS, type ColourClashPlayerView } from '@dts/shared';
-import { PhoneStanding } from '../../common/RevealBoard';
+import { PhoneRankLine } from '../../common/RoundScreens';
 import type { ControllerProps } from '../../types';
 import { getAudio } from '../../../audio/AudioManager';
 import { useRemaining } from '../../../hooks/useServerClock';
@@ -29,7 +29,7 @@ export function ColourClashController({ view, sendFast, offset, room }: Controll
         <div className="font-display text-6xl font-bold"><span className="text-success">{r?.correct ?? 0}</span> <span className="text-3xl text-muted">right</span></div>
         <div className="mt-1 text-xl text-error">{r?.wrong ?? 0} wrong</div>
         <div className="mt-3 text-xl">Place <span className="font-bold">#{r?.place ?? '–'}</span> · <span className="font-bold text-success">+{r?.points ?? 0}</span></div>
-        <PhoneStanding score={view.score} rank={view.rank} />
+        <PhoneRankLine rank={view.rank} score={view.score} />
       </div>
     );
   }

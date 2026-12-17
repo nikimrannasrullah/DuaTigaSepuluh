@@ -2,12 +2,11 @@ import { motion } from 'framer-motion';
 import { Lock, RotateCcw, Send, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { RankItPlayerView } from '@dts/shared';
-import { PhoneStanding } from '../../common/RevealBoard';
 import type { ControllerProps } from '../../types';
 import { TimerBar } from '../../../components/TimerBar';
 import { Button } from '../../../components/Button';
 import { getAudio } from '../../../audio/AudioManager';
-import { PhoneWaiting } from '../../common/RoundScreens';
+import { PhoneWaiting, PhoneRankLine } from '../../common/RoundScreens';
 
 export function RankItController({ view, send, offset, room }: ControllerProps<RankItPlayerView>) {
   const total = Number(room.selectedGame?.settings.questionTime ?? 30);
@@ -32,7 +31,7 @@ export function RankItController({ view, send, offset, room }: ControllerProps<R
             </li>
           ))}
         </ol>
-        <PhoneStanding score={view.score} rank={view.rank} />
+        <PhoneRankLine rank={view.rank} score={view.score} />
       </motion.div>
     );
   }

@@ -2,12 +2,11 @@ import { motion } from 'framer-motion';
 import { Check, Drama, Search, Send } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { BLUFF_MAX_LENGTH, type BluffItPlayerView } from '@dts/shared';
-import { PhoneStanding } from '../../common/RevealBoard';
 import type { ControllerProps } from '../../types';
 import { TimerBar } from '../../../components/TimerBar';
 import { Button } from '../../../components/Button';
 import { getAudio } from '../../../audio/AudioManager';
-import { PhoneWaiting } from '../../common/RoundScreens';
+import { PhoneWaiting, PhoneRankLine } from '../../common/RoundScreens';
 import { Fact } from './Fact';
 
 export function BluffItController({ view, send, offset, room, onEvent }: ControllerProps<BluffItPlayerView>) {
@@ -39,7 +38,7 @@ export function BluffItController({ view, send, offset, room, onEvent }: Control
         <p className="mt-5 text-xl">{r?.foundTruth ? 'You found it! 🎯' : view.myPick ? 'You got bluffed!' : 'No pick this time.'}</p>
         {!!r?.fooled && <p className="mt-1 text-xl">Your bluff fooled <span className="font-bold text-pink">{r.fooled}</span> {r.fooled === 1 ? 'player' : 'players'} 🎭</p>}
         <div className="mt-4 font-display text-4xl font-bold text-success">+{r?.points ?? 0}</div>
-        <PhoneStanding score={view.score} rank={view.rank} />
+        <PhoneRankLine rank={view.rank} score={view.score} />
       </motion.div>
     );
   }

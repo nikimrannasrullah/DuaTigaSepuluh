@@ -16,7 +16,7 @@ export function StopTheClockHost({ view, room, offset }: HostGameProps<StopClock
   usePhaseSfx(view.round, phase, (p) => (p === 'running' ? 'go' : p === 'results' ? 'timerEnd' : null));
   const count = Math.ceil(useRemaining(phase === 'ready' ? view.deadline : null, offset, 100) / 1000);
   return (
-    <WithScoreboard show={phase === 'results'} entries={view.leaderboard}>
+    <WithScoreboard show={phase === 'results'} entries={view.leaderboard} last={view.round === view.totalRounds}>
       <div className="mx-auto max-w-5xl">
         <div className="mb-6 flex items-center justify-between">
           <span className="chip bg-cyan/15 font-display text-lg text-cyan">Round {view.round} / {view.totalRounds}</span>
