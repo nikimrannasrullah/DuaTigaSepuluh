@@ -17,6 +17,16 @@ import { TapFrenzyHost } from './arcade/tap-frenzy/Host';
 import { TapFrenzyController } from './arcade/tap-frenzy/Controller';
 import { PatternMemoryHost } from './arcade/pattern-memory/Host';
 import { PatternMemoryController } from './arcade/pattern-memory/Controller';
+import { EmojiDecodeHost } from './knowledge/emoji-decode/Host';
+import { EmojiDecodeController } from './knowledge/emoji-decode/Controller';
+import { HiveMindHost } from './knowledge/hive-mind/Host';
+import { HiveMindController } from './knowledge/hive-mind/Controller';
+import { FakeArtistHost } from './creative/fake-artist/Host';
+import { FakeArtistController } from './creative/fake-artist/Controller';
+import { OddOneOutHost } from './creative/odd-one-out/Host';
+import { OddOneOutController } from './creative/odd-one-out/Controller';
+import { BombPassHost } from './arcade/bomb-pass/Host';
+import { BombPassController } from './arcade/bomb-pass/Controller';
 import { MisfitHost } from './knowledge/misfit/Host';
 import { MisfitController } from './knowledge/misfit/Controller';
 import { RankItHost } from './knowledge/rank-it/Host';
@@ -41,6 +51,11 @@ export const GAME_UI: GameUIRegistry = {
   'reaction-rush': { Host: ReactionHost, Controller: ReactionController },
   'tap-frenzy': { Host: TapFrenzyHost, Controller: TapFrenzyController },
   'pattern-memory': { Host: PatternMemoryHost, Controller: PatternMemoryController },
+  'emoji-decode': { Host: EmojiDecodeHost, Controller: EmojiDecodeController },
+  'hive-mind': { Host: HiveMindHost, Controller: HiveMindController },
+  'fake-artist': { Host: FakeArtistHost, Controller: FakeArtistController },
+  'odd-one-out': { Host: OddOneOutHost, Controller: OddOneOutController },
+  'bomb-pass': { Host: BombPassHost, Controller: BombPassController },
   misfit: { Host: MisfitHost, Controller: MisfitController },
   'rank-it': { Host: RankItHost, Controller: RankItController },
   'bluff-it': { Host: BluffItHost, Controller: BluffItController },

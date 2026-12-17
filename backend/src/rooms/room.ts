@@ -69,6 +69,8 @@ export class Room {
   private roomTimers = new Set<ReturnType<typeof setTimeout>>();
   private hostGraceTimer: ReturnType<typeof setTimeout> | null = null;
   private syncQueued = false;
+  /** Content already used in this room (per game bucket), so replays don't repeat words or questions. */
+  private contentSeen = new Map<string, Set<string>>();
   readonly scores: Scoreboard;
   private readonly now: () => number;
   private readonly random: () => number;
@@ -338,6 +340,12 @@ export class Room {
       players: () => this.roster(),
       connectedPlayers: () => this.roster().filter((p) => p.connected),
       player: (id) => this.roster().find((p) => p.id === id),
+      isLeader: (id) => this.isLeader(id),
+      seen: (bucket) => {
+        let set = this.contentSeen.get(bucket);
+        if (!set) this.contentSeen.set(bucket, (set = new Set()));
+        return set;
+      },
       latency: (id) => this.players.get(id)?.rttMs ?? null,
       now: this.now,
       random: this.random,

@@ -21,7 +21,9 @@ export type SfxName =
   | 'winner'
   | 'gameEnd'
   | 'go'
-  | 'falseStart';
+  | 'falseStart'
+  | 'explode'
+  | 'fuse';
 
 type Ctx = BaseAudioContext;
 type Play = (ctx: Ctx, out: AudioNode, t: number) => void;
@@ -89,4 +91,16 @@ export const SFX: Record<SfxName, Play> = {
     blip(c, o, t, 45, 0.25, 'square', 0.12);
     blip(c, o, t + 0.04, 46, 0.25, 'square', 0.1);
   },
+  /** Bomb Pass: a low rumbling blast. */
+  explode: (c, o, t) => {
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(1800, t);
+    lp.frequency.exponentialRampToValueAtTime(120, t + 1.1);
+    lp.connect(env(c, o, t, 0.5, 0.005, 1.2));
+    noise(c, t, 1.2, lp);
+    sweep(c, o, t, 180, 35, 0.9, 'sawtooth', 0.18);
+  },
+  /** Bomb Pass: short dry fuse tick. */
+  fuse: (c, o, t) => blip(c, o, t, 100, 0.025, 'square', 0.05),
 };

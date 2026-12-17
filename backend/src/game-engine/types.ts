@@ -24,6 +24,13 @@ export interface GameContext {
   players(): GamePlayer[];
   connectedPlayers(): GamePlayer[];
   player(id: string): GamePlayer | undefined;
+  /** True if this player is the room leader (runs the room from their phone). */
+  isLeader(playerId: string): boolean;
+  /**
+   * Content ids already used in this room, per bucket (e.g. 'bomb-pass'). The set lives as long as the room,
+   * so later games in the same room can avoid repeating words and questions. See pickFresh().
+   */
+  seen(bucket: string): Set<string>;
   /** Smoothed round-trip time to a player's phone in ms (null if not yet measured). */
   latency(playerId: string): number | null;
   /** Authoritative server clock (epoch ms). */
