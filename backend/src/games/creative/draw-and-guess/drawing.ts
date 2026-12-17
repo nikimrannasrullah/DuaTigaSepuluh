@@ -15,6 +15,9 @@ export class DrawingBoard {
   private totalPoints = 0;
   private lastId = -1;
 
+  /** `colors`: the palette a stroke may use (Fake Artist gives each player their own colour). */
+  constructor(private readonly colors: readonly string[] = DRAW_COLORS) {}
+
   /** Returns the sanitized op if it was applied, or null if it was rejected. */
   apply(raw: unknown): DrawOp | null {
     if (!raw || typeof raw !== 'object') return null;
@@ -22,7 +25,7 @@ export class DrawingBoard {
     switch (op.op) {
       case 'begin': {
         if (!Number.isInteger(op.id) || (op.id as number) <= this.lastId || (op.id as number) > 1e9) return null;
-        if (typeof op.color !== 'string' || !DRAW_COLORS.includes(op.color)) return null;
+        if (typeof op.color !== 'string' || !this.colors.includes(op.color)) return null;
         if (!BRUSH_SIZES.includes(op.size as number)) return null;
         if (!isCoord(op.x) || !isCoord(op.y)) return null;
         if (this.strokes.length >= DRAW_LIMITS.maxStrokes || this.totalPoints >= DRAW_LIMITS.maxTotalPoints) return null;

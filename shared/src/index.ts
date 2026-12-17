@@ -11,3 +11,8 @@ export * from './games/memory-rush';
 export * from './games/tap-frenzy';
 export * from './games/pattern-memory';
 export * from './games/write-vote';
+export * from './games/emoji-decode';
+export * from './games/hive-mind';
+export * from './games/fake-artist';
+export * from './games/odd-one-out';
+export * from './games/bomb-pass';

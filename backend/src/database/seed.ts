@@ -20,6 +20,11 @@ const ALL_GAMES: { id: string; collection: string; name: string; description: st
   { id: 'reaction-rush', collection: 'arcade', name: 'Reaction Rush', description: 'Tap the moment the screen turns green.' },
   { id: 'tap-frenzy', collection: 'arcade', name: 'Tap Frenzy', description: 'Tap as many times as you can.' },
   { id: 'pattern-memory', collection: 'arcade', name: 'Pattern Memory', description: 'Repeat ever longer colour sequences.' },
+  { id: 'emoji-decode', collection: 'knowledge', name: 'Emoji Decode', description: 'Decode movies, songs and sayings from emojis.' },
+  { id: 'hive-mind', collection: 'knowledge', name: 'Hive Mind', description: 'Score by matching what most players say.' },
+  { id: 'fake-artist', collection: 'creative', name: 'Fake Artist', description: 'Draw one line each and find the faker.' },
+  { id: 'odd-one-out', collection: 'creative', name: 'Odd One Out', description: 'One-word clues to find who has a different word.' },
+  { id: 'bomb-pass', collection: 'arcade', name: 'Bomb Pass', description: 'Answer quick questions to pass the ticking bomb.' },
 ];
 
 async function main() {

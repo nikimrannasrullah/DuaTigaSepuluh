@@ -17,7 +17,12 @@ export type GameId =
   | 'story-chain'
   | 'reaction-rush'
   | 'tap-frenzy'
-  | 'pattern-memory';
+  | 'pattern-memory'
+  | 'fake-artist'
+  | 'odd-one-out'
+  | 'emoji-decode'
+  | 'hive-mind'
+  | 'bomb-pass';
 
 export interface GameMeta {
   id: GameId;
@@ -124,6 +129,63 @@ export const GAME_CATALOG: GameMeta[] = [
     ],
   },
   {
+    id: 'emoji-decode',
+    collection: 'knowledge',
+    name: 'Emoji Decode',
+    tagline: 'Read between the emojis.',
+    description: 'A string of emojis hides a movie, a song, a peribahasa, a phrase, a food or a place. Crack it before everyone else.',
+    minPlayers: 1,
+    maxPlayers: 30,
+    duration: '4–10 min',
+    instructions: [
+      'A row of emojis appears on the big screen.',
+      'Work out what it means and tap the right answer on your phone.',
+      'Correct answers score 500 to 1,000 points. Faster is better.',
+    ],
+    controls: 'Tap the answer you think the emojis spell out.',
+    settings: [
+      { key: 'rounds', label: 'Puzzles', type: 'number', min: 5, max: 30, step: 1, default: 12 },
+      { key: 'questionTime', label: 'Time per puzzle', type: 'number', min: 10, max: 40, step: 5, default: 20, unit: 's' },
+      {
+        key: 'category',
+        label: 'Category',
+        type: 'select',
+        options: [
+          { value: 'all', label: 'Everything' },
+          { value: 'Movies', label: 'Movies' },
+          { value: 'Songs', label: 'Songs' },
+          { value: 'Peribahasa', label: 'Peribahasa' },
+          { value: 'Phrases', label: 'Phrases & idioms' },
+          { value: 'Food', label: 'Food & drink' },
+          { value: 'Places', label: 'Places' },
+        ],
+        default: 'all',
+      },
+    ],
+  },
+  {
+    id: 'hive-mind',
+    collection: 'knowledge',
+    name: 'Hive Mind',
+    tagline: 'Don’t be clever. Be popular.',
+    description: 'Answer simple prompts like “name a yellow fruit”. You score for every other player who said the same thing as you.',
+    minPlayers: 2,
+    maxPlayers: 30,
+    duration: '5–10 min',
+    instructions: [
+      'A prompt appears, like “Something you take to the beach”.',
+      'Type the answer you think MOST people will give.',
+      'Matching answers are grouped. The room leader can merge answers that mean the same thing.',
+      'You score 100 points for every player in your group. The biggest group gets a bonus.',
+    ],
+    controls: 'Type one answer and press Send. Leader: tap two groups to merge them.',
+    settings: [
+      { key: 'rounds', label: 'Prompts', type: 'number', min: 3, max: 15, step: 1, default: 8 },
+      { key: 'answerTime', label: 'Answer time', type: 'number', min: 15, max: 60, step: 5, default: 25, unit: 's' },
+      { key: 'reviewTime', label: 'Merge time', type: 'number', min: 10, max: 60, step: 5, default: 20, unit: 's', help: 'Time the leader gets to merge answers that mean the same thing.' },
+    ],
+  },
+  {
     id: 'draw-and-guess',
     collection: 'creative',
     name: 'Draw & Guess',
@@ -201,6 +263,49 @@ export const GAME_CATALOG: GameMeta[] = [
     ],
   },
   {
+    id: 'fake-artist',
+    collection: 'creative',
+    name: 'Fake Artist',
+    tagline: 'One picture. One faker. One line each.',
+    description: 'Everyone draws one shared picture, one line at a time. Everyone knows the secret word, except the fake artist, who has to bluff.',
+    minPlayers: 3,
+    maxPlayers: 12,
+    duration: '5–15 min',
+    instructions: [
+      'Everyone sees the category. Everyone except the fake artist sees the secret word.',
+      'Take turns adding ONE line to the shared drawing. Be clear enough to prove you know the word, but not so clear the faker catches on.',
+      'Vote for the fake artist. If they are caught, they get one chance to guess the word and steal the round.',
+    ],
+    controls: 'On your turn draw one line, lifting your finger ends your turn. Then tap a player to vote.',
+    settings: [
+      { key: 'rounds', label: 'Rounds', type: 'number', min: 1, max: 8, step: 1, default: 3 },
+      { key: 'laps', label: 'Lines per player', type: 'number', min: 1, max: 3, step: 1, default: 2 },
+      { key: 'turnTime', label: 'Time per line', type: 'number', min: 10, max: 30, step: 5, default: 20, unit: 's' },
+      { key: 'voteTime', label: 'Voting time', type: 'number', min: 20, max: 90, step: 10, default: 40, unit: 's' },
+    ],
+  },
+  {
+    id: 'odd-one-out',
+    collection: 'creative',
+    name: 'Odd One Out',
+    tagline: 'Same word. Except for one of you.',
+    description: 'Everyone gets the same secret word, except one player who gets a similar one. Give a one-word clue, then vote out the odd one.',
+    minPlayers: 3,
+    maxPlayers: 16,
+    duration: '5–12 min',
+    instructions: [
+      'You get a secret word. One player has a slightly different word, and nobody knows who, not even them!',
+      'Type a one-word clue about your word. Not too obvious, not too vague.',
+      'Read everyone’s clues on the big screen, talk it over, then vote for the odd one out.',
+    ],
+    controls: 'Type a one-word clue, then tap a player to vote.',
+    settings: [
+      { key: 'rounds', label: 'Rounds', type: 'number', min: 2, max: 10, step: 1, default: 4 },
+      { key: 'clueTime', label: 'Clue time', type: 'number', min: 20, max: 90, step: 5, default: 40, unit: 's' },
+      { key: 'voteTime', label: 'Talk & vote time', type: 'number', min: 20, max: 120, step: 10, default: 60, unit: 's' },
+    ],
+  },
+  {
     id: 'reaction-rush',
     collection: 'arcade',
     name: 'Reaction Rush',
@@ -259,6 +364,36 @@ export const GAME_CATALOG: GameMeta[] = [
       { key: 'rounds', label: 'Rounds', type: 'number', min: 3, max: 12, step: 1, default: 7 },
       { key: 'startLength', label: 'Starting length', type: 'number', min: 3, max: 6, step: 1, default: 3 },
       { key: 'speed', label: 'Speed', type: 'select', options: [{ value: 'relaxed', label: 'Relaxed' }, { value: 'normal', label: 'Normal' }, { value: 'fast', label: 'Fast' }], default: 'normal' },
+    ],
+  },
+  {
+    id: 'bomb-pass',
+    collection: 'arcade',
+    name: 'Bomb Pass',
+    tagline: 'Answer fast. Pass it on. Don’t hold it.',
+    description: 'A ticking bomb lands on one phone. Answer a quick question to pass it on. Nobody knows when it will go off.',
+    minPlayers: 2,
+    maxPlayers: 30,
+    duration: '3–8 min',
+    instructions: [
+      'One player holds the bomb. Their phone shows a quick question.',
+      'Answer it correctly to pass the bomb to someone else. A wrong answer gives you a new question.',
+      'The fuse is secret. Whoever is holding the bomb when it explodes misses out on the survivor points.',
+    ],
+    controls: 'When you hold the bomb, tap the right answer fast.',
+    settings: [
+      { key: 'rounds', label: 'Bombs', type: 'number', min: 3, max: 10, step: 1, default: 5 },
+      {
+        key: 'fuse',
+        label: 'Fuse length',
+        type: 'select',
+        options: [
+          { value: 'short', label: 'Short (15–30s)' },
+          { value: 'medium', label: 'Medium (25–45s)' },
+          { value: 'long', label: 'Long (40–70s)' },
+        ],
+        default: 'medium',
+      },
     ],
   },
 ];
