@@ -1,6 +1,6 @@
 import { getGameMeta, type RankItHostView, type RankItPhase, type RankItPlayerView, type RankItReveal } from '@dts/shared';
 import type { GameContext, GameInstance, GameModule } from '../../../game-engine/types.js';
-import { drawRounds, shuffle } from '../../common/random.js';
+import { drawFresh, shuffle } from '../../common/random.js';
 import { RANK_SETS, type RankSet } from './sets.js';
 
 export const REVEAL_MS = 7000;
@@ -66,7 +66,7 @@ class RankIt implements GameInstance {
   constructor(private readonly ctx: GameContext) {
     this.totalRounds = Number(ctx.settings.rounds);
     this.answerMs = Number(ctx.settings.questionTime) * 1000;
-    this.rounds = drawRounds(RANK_SETS, this.totalRounds, ctx.random).map((s) => buildRound(s, ctx.random));
+    this.rounds = drawFresh(RANK_SETS, this.totalRounds, ctx.random, ctx.roomCode, 'rank-it').map((s) => buildRound(s, ctx.random));
   }
 
   private get current(): Round | undefined {

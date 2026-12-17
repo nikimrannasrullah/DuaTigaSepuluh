@@ -12,7 +12,7 @@ import {
 } from '@dts/shared';
 import type { GameContext, GameInstance, GameModule } from '../../../game-engine/types.js';
 import { newId } from '../../../players/player.js';
-import { drawRounds, shuffle } from '../../common/random.js';
+import { drawFresh, shuffle } from '../../common/random.js';
 import { BLUFF_FACTS, type BluffFact } from './facts.js';
 
 export const REVEAL_MS = 9000;
@@ -56,7 +56,7 @@ class BluffIt implements GameInstance {
     this.totalRounds = Number(ctx.settings.rounds);
     this.writeMs = Number(ctx.settings.writeTime) * 1000;
     this.pickMs = Number(ctx.settings.voteTime) * 1000;
-    this.facts = drawRounds(BLUFF_FACTS, this.totalRounds, ctx.random);
+    this.facts = drawFresh(BLUFF_FACTS, this.totalRounds, ctx.random, ctx.roomCode, 'bluff-it');
   }
 
   private get fact(): BluffFact | undefined {

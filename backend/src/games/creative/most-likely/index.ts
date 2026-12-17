@@ -1,6 +1,6 @@
 import { getGameMeta, type MostLikelyHostView, type MostLikelyPhase, type MostLikelyPlayerView, type MostLikelyTally } from '@dts/shared';
 import type { GameContext, GameInstance, GameModule } from '../../../game-engine/types.js';
-import { drawRounds } from '../../common/random.js';
+import { drawFresh } from '../../common/random.js';
 import { MOST_LIKELY_PROMPTS } from './prompts.js';
 
 export const REVEAL_MS = 7000;
@@ -27,7 +27,7 @@ class MostLikely implements GameInstance {
   constructor(private readonly ctx: GameContext) {
     this.totalRounds = Number(ctx.settings.rounds);
     this.voteMs = Number(ctx.settings.voteTime) * 1000;
-    this.prompts = drawRounds(MOST_LIKELY_PROMPTS, this.totalRounds, ctx.random);
+    this.prompts = drawFresh(MOST_LIKELY_PROMPTS, this.totalRounds, ctx.random, ctx.roomCode, 'most-likely');
   }
 
   start(): void {
