@@ -72,5 +72,7 @@ export interface GameModule {
   meta: GameMeta;
   /** Per-player limit on game:input events per second, enforced by the platform before handleInput. */
   inputRateLimit?: { perSecond: number; burst: number };
+  /** Optional extra check before a game starts (beyond minPlayers). Returns an error message, or null if it can start. */
+  canStart?(settings: GameSettings, connectedPlayers: number): string | null;
   create(ctx: GameContext): GameInstance;
 }

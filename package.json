@@ -18,6 +18,7 @@
     "e2e:six": "node e2e/six-games.cjs",
     "e2e:five": "node e2e/five-games.cjs",
     "e2e:party": "node e2e/party-games.cjs",
+    "e2e:mixed": "node e2e/mixed-mode.cjs",
     "db:migrate": "npm run db:migrate -w backend",
     "db:seed": "npm run db:seed -w backend",
     "test:load": "node e2e/load-30.cjs",

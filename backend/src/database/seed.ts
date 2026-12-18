@@ -31,6 +31,7 @@ const ALL_GAMES: { id: string; collection: string; name: string; description: st
   { id: 'most-likely', collection: 'creative', name: 'Most Likely To', description: 'Vote for the friend who fits the prompt best.' },
   { id: 'stop-the-clock', collection: 'arcade', name: 'Stop the Clock', description: 'Stop a hidden stopwatch on the target time.' },
   { id: 'colour-clash', collection: 'arcade', name: 'Colour Clash', description: 'Tap the right colour, not the word.' },
+  { id: 'mixed', collection: 'knowledge', name: 'Mixed Mode', description: 'Each round is one round of a random game from your mix.' },
 ];
 
 async function main() {

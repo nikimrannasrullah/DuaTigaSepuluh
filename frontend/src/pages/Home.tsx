@@ -50,7 +50,7 @@ export function Home() {
           {COLLECTION_ORDER.map((id, i) => {
             const c = COLLECTIONS[id];
             const t = THEMES[id];
-            const count = games.filter((g) => g.collection === id).length;
+            const count = games.filter((g) => g.collection === id && g.id !== 'mixed').length;
             return (
               <motion.div key={id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }}>
                 <Link to={`/collections/${id}`} className={`group card relative block overflow-hidden p-7 transition hover:-translate-y-1 ${t.hoverGlow}`}>

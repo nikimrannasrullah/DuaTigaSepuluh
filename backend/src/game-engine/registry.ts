@@ -19,12 +19,13 @@ import { bluffIt } from '../games/creative/bluff-it/index.js';
 import { mostLikely } from '../games/creative/most-likely/index.js';
 import { stopTheClock } from '../games/arcade/stop-the-clock/index.js';
 import { colourClash } from '../games/arcade/colour-clash/index.js';
+import { createMixedModule } from '../games/mixed/index.js';
 
 /**
  * All implemented game modules. Adding a game = create a module folder and register it here
  * (plus its entry in the shared catalogue and its host/controller components on the frontend).
  */
-export const ALL_GAMES: GameModule[] = [
+const SINGLE_GAMES: GameModule[] = [
   brainBattle,
   closestWins,
   memoryRush,
@@ -46,6 +47,8 @@ export const ALL_GAMES: GameModule[] = [
   colourClash,
   bombPass,
 ];
+
+export const ALL_GAMES: GameModule[] = [...SINGLE_GAMES, createMixedModule(SINGLE_GAMES)];
 
 export function buildRegistry(modules: GameModule[] = ALL_GAMES): Map<string, GameModule> {
   return new Map(modules.map((m) => [m.meta.id, m]));
