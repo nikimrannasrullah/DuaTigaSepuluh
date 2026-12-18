@@ -4,7 +4,9 @@ import type { CollectionId } from './brand';
 export type SettingField =
   | { key: string; label: string; type: 'number'; min: number; max: number; step?: number; default: number; unit?: string; help?: string }
   | { key: string; label: string; type: 'select'; options: { value: string; label: string }[]; default: string; help?: string }
-  | { key: string; label: string; type: 'toggle'; default: boolean; help?: string };
+  | { key: string; label: string; type: 'toggle'; default: boolean; help?: string }
+  /** Pick several options. Stored as a comma-separated string so settings stay flat. */
+  | { key: string; label: string; type: 'multi'; options: { value: string; label: string; hint?: string }[]; default: string; min?: number; help?: string };
 
 export type GameSettings = Record<string, number | string | boolean>;
 
@@ -28,7 +30,8 @@ export type GameId =
   | 'bluff-it'
   | 'most-likely'
   | 'stop-the-clock'
-  | 'colour-clash';
+  | 'colour-clash'
+  | 'mixed';
 
 export interface GameMeta {
   id: GameId;
@@ -536,6 +539,71 @@ export const GAME_CATALOG: GameMeta[] = [
   },
 ];
 
+/**
+ * Games that can be part of Mixed Mode, where each round is one round of a randomly chosen game.
+ * Story Chain is left out: one line of a story is not a game on its own.
+ */
+export const MIXABLE_GAME_IDS: GameId[] = GAME_CATALOG.map((g) => g.id).filter((id) => id !== 'story-chain');
+
+/** Picked by default: quick rounds that work with any group size. */
+export const MIXED_DEFAULT_GAMES: GameId[] = [
+  'brain-battle', 'closest-wins', 'emoji-decode', 'misfit', 'rank-it', 'memory-rush',
+  'reaction-rush', 'stop-the-clock', 'colour-clash', 'tap-frenzy', 'most-likely', 'draw-and-guess',
+];
+
+/** Longer rounds: still allowed in Mixed Mode, but flagged so the leader knows. */
+export const MIXED_LONG_GAMES: GameId[] = ['fake-artist', 'odd-one-out', 'caption-battle', 'bluff-it', 'hive-mind'];
+
+export const MIXED_META: GameMeta = {
+  id: 'mixed',
+  collection: 'knowledge',
+  name: 'Mixed Mode',
+  tagline: 'Every round is a surprise game.',
+  description: 'Pick any games you like. Each round is one round of a randomly chosen game, with one scoreboard across the whole mix.',
+  minPlayers: 1,
+  maxPlayers: 30,
+  duration: '5–25 min',
+  instructions: [
+    'Every round is one round of a random game from the mix.',
+    'The big screen shows which game is next and how to play it.',
+    'Points from every game add up on one scoreboard. Highest total wins.',
+  ],
+  controls: 'Changes every round: follow the instructions on your phone.',
+  settings: [
+    {
+      key: 'games',
+      label: 'Games in the mix',
+      type: 'multi',
+      options: MIXABLE_GAME_IDS.map((id) => {
+        const g = GAME_CATALOG.find((m) => m.id === id)!;
+        return { value: id, label: g.name, hint: MIXED_LONG_GAMES.includes(id) ? 'longer round' : g.minPlayers > 1 ? `${g.minPlayers}+ players` : undefined };
+      }),
+      default: MIXED_DEFAULT_GAMES.join(','),
+      min: 1,
+      help: 'Games that need more players than are in the room are skipped automatically.',
+    },
+    { key: 'rounds', label: 'Rounds', type: 'number', min: 4, max: 30, step: 1, default: 12 },
+  ],
+};
+
+GAME_CATALOG.push(MIXED_META);
+
+/** Settings that turn a full game into a single round of Mixed Mode (catalogue defaults otherwise). */
+export function singleRoundSettings(meta: GameMeta): GameSettings {
+  const s: GameSettings = {};
+  for (const f of meta.settings) s[f.key] = f.default;
+  if ('rounds' in s) s.rounds = 1;
+  if ('turns' in s) s.turns = 1;
+  if (meta.id === 'fake-artist') s.laps = 1;
+  if (meta.id === 'pattern-memory') s.startLength = 4;
+  return s;
+}
+
+/** Parse a 'multi' setting value into its list of ids. */
+export function parseMulti(value: unknown): string[] {
+  return String(value ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+}
+
 export function getGameMeta(id: string): GameMeta | undefined {
   return GAME_CATALOG.find((g) => g.id === id);
 }
@@ -566,6 +634,10 @@ export function sanitizeSettings(meta: GameMeta, input: unknown): GameSettings {
       }
     } else if (f.type === 'select') {
       out[f.key] = f.options.some((o) => o.value === v) ? (v as string) : f.default;
+    } else if (f.type === 'multi') {
+      const allowed = new Set(f.options.map((o) => o.value));
+      const picked = [...new Set(parseMulti(v))].filter((x) => allowed.has(x));
+      out[f.key] = picked.length >= (f.min ?? 1) ? picked.join(',') : f.default;
     } else {
       out[f.key] = typeof v === 'boolean' ? v : f.default;
     }

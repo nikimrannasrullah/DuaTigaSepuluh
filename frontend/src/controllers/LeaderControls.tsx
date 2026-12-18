@@ -8,6 +8,7 @@ import { Modal } from '../components/Modal';
 import { THEMES } from '../collections/themes';
 import { useCatalog } from '../hooks/useCatalog';
 import { GameSettingsPanel } from '../host/GameSettingsPanel';
+import { MixedModeCard } from '../host/MixedModeCard';
 import type { AckResult } from '../sockets/socket';
 
 export interface LeaderActions {
@@ -43,7 +44,8 @@ export function LeaderLobby({ room, myId, actions }: { room: RoomSnapshot; myId:
     if (selectedMeta) setTab(selectedMeta.collection);
   }, [selectedMeta?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const tabGames = useMemo(() => games.filter((g) => g.collection === tab), [games, tab]);
+  const mixedMeta = games.find((g) => g.id === 'mixed');
+  const tabGames = useMemo(() => games.filter((g) => g.collection === tab && g.id !== 'mixed'), [games, tab]);
   const connected = room.players.filter((p) => p.connected).length;
   const needed = selectedMeta ? Math.max(0, selectedMeta.minPlayers - connected) : 0;
 
@@ -62,6 +64,7 @@ export function LeaderLobby({ room, myId, actions }: { room: RoomSnapshot; myId:
       </div>
 
       <section className="card p-4">
+        {mixedMeta && <MixedModeCard compact active={selected?.gameId === 'mixed'} onPick={() => run(() => actions.selectGame('mixed', selected?.gameId === 'mixed' ? settings : mixedMeta.defaults))} />}
         <div className="mb-3 flex gap-1.5 overflow-x-auto" role="tablist">
           {COLLECTION_ORDER.map((id) => {
             const t = THEMES[id];

@@ -39,6 +39,8 @@ import { StopTheClockHost } from './arcade/stop-the-clock/Host';
 import { StopTheClockController } from './arcade/stop-the-clock/Controller';
 import { ColourClashHost } from './arcade/colour-clash/Host';
 import { ColourClashController } from './arcade/colour-clash/Controller';
+import { MixedHost } from './mixed/Host';
+import { MixedController } from './mixed/Controller';
 
 /** Each game module ships its own host screen and its own phone controller. */
 export const GAME_UI: GameUIRegistry = {
@@ -62,4 +64,5 @@ export const GAME_UI: GameUIRegistry = {
   'most-likely': { Host: MostLikelyHost, Controller: MostLikelyController },
   'stop-the-clock': { Host: StopTheClockHost, Controller: StopTheClockController },
   'colour-clash': { Host: ColourClashHost, Controller: ColourClashController },
+  mixed: { Host: MixedHost, Controller: MixedController },
 };

@@ -270,6 +270,8 @@ export class Room {
     if (connected < meta.minPlayers) {
       return { ok: false, error: `${meta.name} needs at least ${meta.minPlayers} connected player${meta.minPlayers === 1 ? '' : 's'}.` };
     }
+    const blocked = this.deps.games.get(this.selectedGame.gameId)?.canStart?.(this.selectedGame.settings, connected);
+    if (blocked) return { ok: false, error: blocked };
     this.teardownGame();
     this.results = null;
     this.scores.reset();

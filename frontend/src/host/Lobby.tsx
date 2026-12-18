@@ -10,6 +10,7 @@ import { THEMES, playersLabel } from '../collections/themes';
 import { useCatalog } from '../hooks/useCatalog';
 import { useJoinBase } from '../hooks/useJoinUrl';
 import { GameSettingsPanel } from './GameSettingsPanel';
+import { MixedModeCard } from './MixedModeCard';
 import type { AckResult } from '../sockets/socket';
 
 interface Props {
@@ -75,11 +76,12 @@ export function Lobby({ room, error, preselect, actions }: Props) {
     if (selectedMeta) void actions.selectGame(selectedMeta.id, next);
   };
   const pick = (id: GameId) => {
-    const g = games.find((x) => x.id === id)!;
+    const g = games.find((x) => x.id === id);
+    if (!g) return;
     void actions.selectGame(id, selected?.gameId === id ? settings : g.defaults);
   };
   const needed = selectedMeta ? Math.max(0, selectedMeta.minPlayers - connected) : 0;
-  const tabGames = useMemo(() => games.filter((g) => g.collection === tab), [games, tab]);
+  const tabGames = useMemo(() => games.filter((g) => g.collection === tab && g.id !== 'mixed'), [games, tab]);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
@@ -140,6 +142,7 @@ export function Lobby({ room, error, preselect, actions }: Props) {
         {/* Game picker */}
         <section className="card p-6">
           <h2 className="mb-4 text-2xl font-bold">Choose a game</h2>
+          {games.some((g) => g.id === 'mixed') && <MixedModeCard active={selected?.gameId === 'mixed'} onPick={() => pick('mixed')} />}
           <div className="mb-5 flex flex-wrap gap-2" role="tablist">
             {COLLECTION_ORDER.map((id) => {
               const t = THEMES[id];

@@ -15,7 +15,7 @@ export function CollectionPage() {
   if (!valid) return <Navigate to="/" replace />;
   const c = COLLECTIONS[id as CollectionId];
   const t = THEMES[id as CollectionId];
-  const list = games.filter((g) => g.collection === id);
+  const list = games.filter((g) => g.collection === id && g.id !== 'mixed');
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">

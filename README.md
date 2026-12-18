@@ -302,6 +302,10 @@ in `shared/src/events.ts`, so the server and the web app cannot drift apart.
    question (no separate leaderboard step). Send `leaderboard` in the host view and `rank`/`score` in the player
    view, and use `RevealScoreboard` (or `RevealScoreboardColumn`) on the host and `PhoneRankLine` on the phone from
    `frontend/src/games/common/RoundScreens.tsx`. Call `scores.commitRound()` when the reveal ends.
+6. Mixed Mode (`backend/src/games/mixed`) runs any catalogue game as a single round (`singleRoundSettings` sets
+   `rounds`/`turns` to 1) and shows its own Host/Controller inside a wrapper. A new game joins the mix automatically;
+   leave it out of `MIXABLE_GAME_IDS` if one round of it is not a game on its own (like Story Chain). Phones should
+   send the round they answer as `round` (or `turn`), which the wrapper maps back from the mix's round number.
 
 ## Security
 
