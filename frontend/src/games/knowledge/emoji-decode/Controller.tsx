@@ -1,76 +1,110 @@
 import { motion } from 'framer-motion';
-import { Check, Lock, X } from 'lucide-react';
+import { Check, Send, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { EmojiDecodePlayerView } from '@dts/shared';
 import type { ControllerProps } from '../../types';
 import { TimerBar } from '../../../components/TimerBar';
+import { Button } from '../../../components/Button';
 import { getAudio } from '../../../audio/AudioManager';
-import { PhoneRankLine, PhoneWaiting } from '../../common/RoundScreens';
-import { CHOICE_STYLES } from '../brain-battle/choices';
+import { PhoneRankLine } from '../../common/RoundScreens';
+import { AnswerBlanks, CategoryBanner } from './Hint';
 
 export function EmojiDecodeController({ view, send, offset, room }: ControllerProps<EmojiDecodePlayerView>) {
-  const total = Number(room.selectedGame?.settings.questionTime ?? 20);
-  const [pending, setPending] = useState(false);
+  const total = Number(room.selectedGame?.settings.questionTime ?? 35);
+  const [text, setText] = useState('');
+  const input = useRef<HTMLInputElement>(null);
   const audio = getAudio('controller');
-  const lastKey = useRef('');
+
+  // A fresh puzzle starts with an empty box.
+  useEffect(() => setText(''), [view.round]);
+  const solvedBefore = useRef(false);
   useEffect(() => {
-    const key = `${view.round}-${view.phase}`;
-    if (key === lastKey.current || view.phase !== 'reveal' || view.myChoice === null) return;
-    lastKey.current = key;
-    audio.sfx(view.result?.correct ? 'correct' : 'wrong');
-    audio.vibrate(view.result?.correct ? 60 : [40, 40, 40]);
-  }, [view.round, view.phase, view.myChoice, view.result?.correct, audio]);
+    if (view.solved && !solvedBefore.current) {
+      audio.sfx('correct');
+      audio.vibrate(80);
+    }
+    solvedBefore.current = view.solved;
+  }, [view.solved, audio]);
+  const guessCount = useRef(0);
+  useEffect(() => {
+    const g = view.myGuesses;
+    if (g.length > guessCount.current) {
+      audio.sfx('wrong');
+      audio.vibrate(g[g.length - 1]?.close ? [30, 30, 30] : [40, 40, 40]);
+    }
+    guessCount.current = g.length;
+  }, [view.myGuesses, audio]);
 
   if (view.phase === 'reveal') {
     const r = view.result;
     return (
       <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex flex-1 flex-col items-center justify-center px-6 text-center" data-testid="ed-result">
         {r?.correct ? <Check className="size-16 text-success" /> : <X className="size-16 text-error" />}
-        <div className="mt-2 text-3xl font-bold">{r?.correct ? 'Correct!' : view.myChoice === null ? 'Too slow!' : 'Not quite'}</div>
+        <div className="mt-2 text-3xl font-bold">{r?.correct ? 'Cracked it!' : view.myGuesses.length ? 'Not this time' : 'Too slow!'}</div>
         <div className="mt-3 text-sm text-muted">The answer was</div>
-        <div className="font-display text-2xl font-bold text-success">{r ? view.puzzle.choices[r.correctIndex] : ''}</div>
+        <div className="font-display text-2xl font-bold text-success">{view.answer}</div>
         {r?.correct && <div className="mt-3 font-display text-3xl font-bold text-success">+{r.points}</div>}
         <PhoneRankLine rank={view.rank} score={view.score} />
       </motion.div>
     );
   }
-  if (view.myChoice !== null) return <PhoneWaiting icon={<Lock className="size-12 text-violet" />} title="Answer locked in" detail={view.puzzle.choices[view.myChoice]} />;
 
-  const answer = async (choice: number) => {
-    if (pending) return;
-    setPending(true);
-    audio.sfx('submit');
-    audio.vibrate(25);
-    await send('answer', { round: view.round, choice });
-    setPending(false);
-  };
   return (
     <div className="flex flex-1 flex-col gap-3 p-4">
       <div>
-        <div className="mb-1 flex justify-between text-xs text-muted">
-          <span>Puzzle {view.round}/{view.totalRounds}</span>
-          <span>{view.puzzle.category}</span>
-        </div>
+        <div className="mb-1 text-xs text-muted">Puzzle {view.round}/{view.totalRounds}</div>
         <TimerBar deadline={view.deadline} total={total} offset={offset} color="#8B5CF6" />
       </div>
+      <CategoryBanner puzzle={view.puzzle} />
       <div className="text-center text-5xl leading-tight tracking-widest">{view.puzzle.emojis}</div>
-      <div className="grid flex-1 grid-cols-1 gap-3">
-        {view.puzzle.choices.map((c, i) => {
-          const st = CHOICE_STYLES[i];
-          return (
-            <button
-              key={c}
-              disabled={pending}
-              onClick={() => void answer(i)}
-              className={`flex min-h-16 items-center gap-3 rounded-3xl px-4 py-3 text-left ${st.bg} ${st.text} font-display text-lg font-semibold shadow-lg transition active:scale-95`}
-              data-testid={`choice-${i}`}
-            >
-              <st.icon className="size-6 shrink-0 fill-current opacity-80" />
-              <span className="leading-tight">{c}</span>
-            </button>
-          );
-        })}
-      </div>
+      {view.solved ? (
+        <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} className="flex flex-1 flex-col items-center justify-center rounded-3xl bg-success/15 p-4 text-center" data-testid="ed-solved">
+          <Check className="size-12 text-success" />
+          <p className="mt-2 text-2xl font-bold">You got it!</p>
+          <p className="font-display text-xl font-bold">{view.answer}</p>
+          <p className="font-display text-2xl font-bold text-success">+{view.myPoints}</p>
+        </motion.div>
+      ) : (
+        <>
+          <AnswerBlanks hint={view.puzzle.hint} />
+          <form
+            className="flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const t = text.trim();
+              if (!t) return;
+              void send('guess', { round: view.round, text: t });
+              audio.sfx('submit');
+              setText('');
+              input.current?.focus();
+            }}
+          >
+            <input
+              ref={input}
+              className="input flex-1 text-lg"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Type your answer…"
+              maxLength={80}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              enterKeyHint="send"
+              data-testid="ed-input"
+            />
+            <Button type="submit" size="md" icon={<Send className="size-5" />} audioRole="controller" silent aria-label="Send answer" data-testid="ed-submit" />
+          </form>
+          <ul className="flex flex-wrap gap-1.5">
+            {view.myGuesses.slice().reverse().map((g, i) => (
+              <li key={`${g.text}-${i}`} className={`chip text-sm ${g.close ? 'bg-warning/20 text-warning' : 'bg-white/5 text-muted line-through'}`}>
+                {g.text}
+                {g.close && ' — so close!'}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 }

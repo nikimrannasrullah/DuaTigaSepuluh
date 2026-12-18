@@ -180,6 +180,8 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
   // ---------------- Colour Clash: Aina answers correctly, Badrul always taps RED, Chen alternates
   if (want('colour-clash')) {
     await begin('Arcade', 'colour-clash', ['Rounds', 'Round length']);
+    const layouts = new Set();
+    const shotRounds = new Set();
     for (let r = 1; r <= 2; r++) {
       await phones[0].getByTestId('cc-red').waitFor({ timeout: 20000 });
       const end = Date.now() + 14000;
@@ -195,6 +197,9 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
                 const hex = { 'rgb(239, 68, 68)': 'red', 'rgb(59, 130, 246)': 'blue', 'rgb(34, 197, 94)': 'green', 'rgb(250, 204, 21)': 'yellow' };
                 return rule === 'ink' ? hex[getComputedStyle(el).color] : el.textContent.trim().toLowerCase();
               });
+              // Buttons move every card; log the layout so the reshuffle shows in the output.
+              layouts.add(await p.evaluate(() => [...document.querySelectorAll('[data-testid=cc-buttons] button')].map((b) => b.dataset.testid).join(',')));
+              if (!shotRounds.has(r) && shotRounds.add(r)) await p.screenshot({ path: `${shots}/63${r}-phone-colour-clash-round.png` });
             } else if (i === 2) key = ['red', 'blue', 'green', 'yellow'][Math.floor(Math.random() * 4)];
             await p.getByTestId(`cc-${key}`).dispatchEvent('pointerdown');
             await p.waitForTimeout(400);
@@ -202,6 +207,7 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
         }),
       );
       if (r === 1) await phones[0].screenshot({ path: `${shots}/63-phone-colour-clash.png` });
+      log('colour clash button layouts seen so far:', layouts.size);
       await host.getByTestId('cc-results').waitFor({ timeout: 20000 });
       if (r === 1) await host.screenshot({ path: `${shots}/64-colour-clash-results.png` });
       log('colour clash round', r, (await host.getByTestId('cc-results').innerText()).replace(/\s+/g, ' ').slice(0, 200));

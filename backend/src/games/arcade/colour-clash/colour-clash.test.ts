@@ -14,6 +14,13 @@ describe('Colour Clash', () => {
     expect(clashing).toBeGreaterThan(130);
   });
 
+  it('reshuffles the button layout on every card, never the same twice in a row', () => {
+    const cards = buildCards(200, Math.random);
+    for (const c of cards) expect([...c.order].sort()).toEqual([0, 1, 2, 3]);
+    for (let i = 1; i < cards.length; i++) expect(cards[i].order.join()).not.toBe(cards[i - 1].order.join());
+    expect(new Set(cards.map((c) => c.order.join())).size).toBeGreaterThan(10);
+  });
+
   it('counts right and wrong answers in order and caps the rate', async () => {
     const { room, transport } = makeRoom();
     const [a, b] = ['A', 'B'].map((n, i) => (room.join(n, `s${i}`) as any).player);

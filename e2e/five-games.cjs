@@ -56,13 +56,52 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
   };
   const vis = (page, id) => page.getByTestId(id).isVisible().catch(() => false);
 
-  // ---------------- Emoji Decode
+  // ---------------- Emoji Decode: typed answers. Aina misses then gets it, Badrul is close then gets it,
+  // Chen gets it straight away, Devi waits in round 1 so the hint letters show, then answers.
   if (want('emoji-decode')) {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '../backend/src/games/knowledge/emoji-decode/puzzles.ts'), 'utf8');
+    const answers = new Map([...src.matchAll(/\['(\w+)', '([^']*)', '((?:[^'\\]|\\.)*)'\]/g)].map((m) => [`${m[1].toLowerCase()}|${m[2]}`, m[3].replace(/\\'/g, "'")]));
+    const CAT = { movie: 'movies', song: 'songs', peribahasa: 'peribahasa', 'phrase / idiom': 'phrases', 'food & drink': 'food', place: 'places' };
+    const guess = async (p, text) => {
+      if (!(await p.getByTestId('ed-input').isVisible().catch(() => false))) return;
+      await p.getByTestId('ed-input').fill(text);
+      await p.getByTestId('ed-submit').click();
+      await p.waitForTimeout(250);
+      if (process.env.DEBUG) log('guess', text, '->', (await p.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 160));
+    };
     await begin('Knowledge', 'emoji-decode', ['Puzzles', 'Time per puzzle']);
     for (let r = 1; r <= 5; r++) {
-      await phones[0].getByTestId('choice-0').waitFor({ timeout: 20000 });
-      if (r === 1) await host.screenshot({ path: `${shots}/50-ed-question.png` });
-      for (const [i, p] of phones.entries()) await p.getByTestId(`choice-${i}`).click();
+      await phones[0].getByTestId('ed-input').waitFor({ timeout: 20000 });
+      const emojis = (await host.getByTestId('ed-emojis').innerText()).trim();
+      const cat = (await host.getByTestId('ed-category').locator('span').first().innerText()).trim().toLowerCase();
+      const answer = answers.get(`${CAT[cat]}|${emojis}`);
+      if (!answer) throw new Error(`no answer for ${cat} ${emojis}`);
+      if (r === 1) {
+        await host.screenshot({ path: `${shots}/50-ed-question.png` });
+        await phones[0].screenshot({ path: `${shots}/50b-phone-ed-question.png` });
+      }
+      log('emoji decode answer', r, answer);
+      await guess(phones[0], 'zzzz');
+      // A near miss: more letters off than the typo allowance (one per ten letters), so it shows "so close".
+      const bare = answer.replace(/[^\p{L}\p{N}]/gu, '');
+      await guess(phones[1], bare.slice(0, bare.length - (Math.floor(bare.length / 10) + 1)));
+      if (r === 1) await phones[1].screenshot({ path: `${shots}/50c-phone-ed-close.png` });
+      await guess(phones[0], answer.toLowerCase());
+      await guess(phones[1], answer);
+      await guess(phones[2], answer);
+      await phones[0].getByTestId('ed-solved').waitFor({ timeout: 5000 }).catch(async (e) => { await phones[0].screenshot({ path: `${shots}/fail.png` }); throw e; });
+      if (r === 1) {
+        // Devi holds back so the letters drop in; never more than half.
+        await until(async () => (await host.getByTestId('ed-blanks').innerText()).replace(/\s/g, '').length > 0, 25000);
+        await host.waitForTimeout(3500);
+        await host.screenshot({ path: `${shots}/50d-ed-letters.png` });
+        await phones[3].screenshot({ path: `${shots}/50e-phone-ed-letters.png` });
+        const shown = (await host.getByTestId('ed-blanks').innerText()).replace(/[^\p{L}\p{N}]/gu, '').length;
+        const letters = answer.replace(/[^\p{L}\p{N}]/gu, '').length;
+        log('emoji decode hint shows', shown, 'of', letters, 'letters');
+        if (shown > Math.floor(letters / 2)) throw new Error('hint showed more than half');
+      }
+      await guess(phones[3], answer);
       await host.getByTestId('ed-correct').waitFor({ timeout: 10000 });
       await host.getByTestId('reveal-scoreboard').waitFor({ timeout: 5000 });
       if (r === 1) {
@@ -70,7 +109,7 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
         await host.screenshot({ path: `${shots}/51-ed-reveal.png` });
         await phones[0].screenshot({ path: `${shots}/52-phone-ed-result.png` });
       }
-      log('emoji decode', r, (await host.getByTestId('ed-emojis').innerText()).trim(), '=', (await host.getByTestId('ed-correct').innerText()).split('\n')[0]);
+      log('emoji decode', r, emojis, '=', (await host.getByTestId('ed-correct').innerText()).trim());
       await host.getByTestId('ed-correct').waitFor({ state: 'detached', timeout: 15000 });
     }
     await until(finished);

@@ -147,14 +147,15 @@ export const GAME_CATALOG: GameMeta[] = [
     maxPlayers: 30,
     duration: '4–10 min',
     instructions: [
-      'A row of emojis appears on the big screen.',
-      'Work out what it means and tap the right answer on your phone.',
+      'A row of emojis and a category appear on the big screen, with a blank for every letter of the answer.',
+      'Work it out and type the answer on your phone. Wrong guesses are fine, keep trying.',
+      'As time runs out, letters drop in one by one, but never more than half of them.',
       'Correct answers score 500 to 1,000 points. Faster is better.',
     ],
-    controls: 'Tap the answer you think the emojis spell out.',
+    controls: 'Type what you think the emojis spell out.',
     settings: [
       { key: 'rounds', label: 'Puzzles', type: 'number', min: 5, max: 30, step: 1, default: 12 },
-      { key: 'questionTime', label: 'Time per puzzle', type: 'number', min: 10, max: 40, step: 5, default: 20, unit: 's' },
+      { key: 'questionTime', label: 'Time per puzzle', type: 'number', min: 20, max: 60, step: 5, default: 35, unit: 's' },
       {
         key: 'category',
         label: 'Category',
@@ -528,7 +529,8 @@ export const GAME_CATALOG: GameMeta[] = [
     duration: '2–5 min',
     instructions: [
       'A colour word appears painted in a colour, like the word RED in blue paint.',
-      '“Ink” rounds: tap the paint colour. “Word” rounds: tap what the word says.',
+      '“Ink” rounds: tap the paint colour. “Word” rounds: tap the colour the word names. Word-round buttons are colours only, no text.',
+      'The buttons swap places after every tap, so keep your eyes open.',
       'Right answers score, wrong ones cost points. The best three each round earn a bonus.',
     ],
     controls: 'Tap one of the four colour buttons, as fast as you can.',

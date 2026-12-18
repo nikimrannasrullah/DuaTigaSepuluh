@@ -11,6 +11,7 @@ import {
 } from '@dts/shared';
 import type { GameContext, GameInstance, GameModule } from '../../../game-engine/types.js';
 import { placeRank } from '../../../scoring/scoreboard.js';
+import { shuffleWith } from '../../../services/fresh.js';
 
 export const READY_MS = 4000;
 export const RESULTS_MS = 5000;
@@ -19,14 +20,20 @@ export const CORRECT_POINTS = 20;
 export const WRONG_PENALTY = 15;
 const LIVE_SYNC_MS = 300;
 
-/** Mostly clashing cards (word and paint differ), with the odd matching one so nobody can answer on autopilot. */
+/**
+ * Mostly clashing cards (word and paint differ), with the odd matching one so nobody can answer on autopilot.
+ * Every card also reshuffles the button layout, never repeating the previous card's layout, so nobody can tap by muscle memory.
+ */
 export function buildCards(count: number, random: () => number): ClashCard[] {
   const n = CLASH_COLOURS.length;
   const cards: ClashCard[] = [];
   for (let i = 0; i < count; i++) {
     const word = Math.floor(random() * n);
     const ink = random() < 0.2 ? word : (word + 1 + Math.floor(random() * (n - 1))) % n;
-    cards.push({ word, ink });
+    const prev = cards[i - 1]?.order.join();
+    let order = shuffleWith([...Array(n).keys()], random);
+    for (let tries = 0; order.join() === prev && tries < 5; tries++) order = shuffleWith(order, random);
+    cards.push({ word, ink, order });
   }
   return cards;
 }
@@ -173,7 +180,7 @@ class ColourClash implements GameInstance {
       rule: this.rule,
       roundTime: this.roundMs / 1000,
       deadline: this.deadline,
-      sample: this.cards[0] ?? { word: 0, ink: 1 },
+      sample: this.cards[0] ?? { word: 0, ink: 1, order: [0, 1, 2, 3] },
       live,
       results: this.results,
       leaderboard: this.ctx.scores.leaderboard(),

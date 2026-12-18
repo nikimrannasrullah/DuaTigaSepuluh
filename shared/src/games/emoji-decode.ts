@@ -6,22 +6,35 @@ export interface EmojiPuzzlePublic {
   id: string;
   emojis: string;
   category: string;
-  choices: string[];
+  /** What to name, e.g. "Name the movie". */
+  prompt: string;
+  /**
+   * The answer with every letter and digit hidden as "_". Spaces and punctuation show.
+   * As time runs out the server fills in letters one by one, up to half of them.
+   */
+  hint: string[];
+  /** Letters and digits in the answer. */
+  letters: number;
+  /** How many of them the hint shows right now. */
+  revealedLetters: number;
+}
+
+export interface EmojiDecodeGuess {
+  text: string;
+  close: boolean;
 }
 
 export interface EmojiDecodeResult {
   playerId: string;
   nickname: string;
   color: string;
-  choice: number | null;
   correct: boolean;
   points: number;
+  guesses: number;
 }
 
 export interface EmojiDecodeReveal {
-  correctIndex: number;
-  /** Players per choice. */
-  distribution: number[];
+  answer: string;
   results: EmojiDecodeResult[];
 }
 
@@ -33,7 +46,8 @@ export interface EmojiDecodeHostView {
   puzzle: EmojiPuzzlePublic;
   questionTime: number;
   deadline: number | null;
-  answeredIds: string[];
+  /** Players who have cracked it this round. */
+  solvedIds: string[];
   eligibleCount: number;
   reveal: EmojiDecodeReveal | null;
   /** Shown next to the answer on the reveal screen. */
@@ -48,8 +62,13 @@ export interface EmojiDecodePlayerView {
   totalRounds: number;
   puzzle: EmojiPuzzlePublic;
   deadline: number | null;
-  myChoice: number | null;
-  result: { correct: boolean; points: number; correctIndex: number } | null;
+  solved: boolean;
+  /** Points for this puzzle once solved. */
+  myPoints: number;
+  myGuesses: EmojiDecodeGuess[];
+  /** The answer, sent once the player has solved it or the round is over. */
+  answer: string | null;
+  result: { correct: boolean; points: number } | null;
   score: number;
   rank: number | null;
   serverNow: number;

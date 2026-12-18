@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Palette, Trophy } from 'lucide-react';
-import type { ColourClashHostView } from '@dts/shared';
+import { CLASH_COLOURS, type ColourClashHostView } from '@dts/shared';
 import type { HostGameProps } from '../../types';
 import { TimerBar } from '../../../components/TimerBar';
 import { Avatar } from '../../../components/Avatar';
@@ -30,9 +30,12 @@ export function ColourClashHost({ view, offset }: HostGameProps<ColourClashHostV
             <h1 className="mt-4 text-5xl font-bold">{RULE_LABEL[view.rule]}</h1>
             <div className="mx-auto mt-8 inline-block rounded-3xl bg-white/5 px-12 py-6">
               <ClashWord card={view.sample} className="text-7xl" />
-              <p className="mt-3 text-xl text-muted">
-                Example: tap <span className="font-bold text-ink">{view.rule === 'ink' ? 'the paint colour' : 'the word'}</span>
+              <p className="mt-3 flex items-center justify-center gap-2 text-xl text-muted">
+                Example: tap
+                <span className="inline-block size-8 rounded-lg border-2 border-white/30" style={{ background: CLASH_COLOURS[view.rule === 'ink' ? view.sample.ink : view.sample.word].hex }} />
+                <span className="font-bold text-ink">{view.rule === 'ink' ? 'the paint colour' : 'the colour the word names'}</span>
               </p>
+              <p className="mt-2 text-lg text-muted">{view.rule === 'word' ? 'Phone buttons show colours only, no words. ' : ''}Buttons move after every tap.</p>
             </div>
             <motion.div key={count} initial={{ scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mt-8 font-display text-8xl font-bold text-yellow">{count > 0 ? count : 'GO!'}</motion.div>
           </div>
