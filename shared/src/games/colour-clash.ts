@@ -16,6 +16,8 @@ export const CLASH_COLOURS = [
 export interface ClashCard {
   word: number;
   ink: number;
+  /** Button layout for this card: CLASH_COLOURS indexes in screen order, reshuffled every card. */
+  order: number[];
 }
 
 /** Fastest answer rate the server accepts. */

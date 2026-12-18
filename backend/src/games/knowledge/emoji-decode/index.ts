@@ -1,27 +1,81 @@
-import { getGameMeta, type EmojiDecodeHostView, type EmojiDecodePhase, type EmojiDecodePlayerView, type EmojiDecodeResult, type EmojiPuzzlePublic } from '@dts/shared';
+import {
+  getGameMeta,
+  levenshtein,
+  normalizeAnswer,
+  type EmojiDecodeGuess,
+  type EmojiDecodeHostView,
+  type EmojiDecodePhase,
+  type EmojiDecodePlayerView,
+  type EmojiDecodeResult,
+  type EmojiPuzzlePublic,
+} from '@dts/shared';
 import type { GameContext, GameInstance, GameModule } from '../../../game-engine/types.js';
 import { pickFresh, shuffleWith } from '../../../services/fresh.js';
 import { speedScore } from '../brain-battle/scoring.js';
 import { EMOJI_PUZZLES, type EmojiPuzzleRow } from './puzzles.js';
 
 export const REVEAL_MS = 7000;
-export const CHOICES = 4;
+/** Letters start appearing once this share of the time has gone... */
+export const HINT_START = 0.5;
+/** ...and the last one lands by this share, leaving a few seconds to type. */
+export const HINT_END = 0.9;
+/** The hint never shows more than this share of the letters. */
+export const HINT_MAX_SHARE = 0.5;
+const MAX_GUESS_LENGTH = 80;
+const KEEP_GUESSES = 8;
 
-interface Puzzle extends EmojiPuzzlePublic {
-  correctIndex: number;
+const PROMPTS: Record<string, string> = {
+  Movies: 'Name the movie',
+  Songs: 'Name the song',
+  Peribahasa: 'Name the peribahasa',
+  Phrases: 'Name the phrase or idiom',
+  Food: 'Name the food or drink',
+  Places: 'Name the place',
+};
+
+interface Puzzle {
+  id: string;
+  emojis: string;
+  category: string;
+  answer: string;
+  /** Indexes of letters and digits in the answer, in the order the hint reveals them. */
+  revealOrder: number[];
+  maxReveal: number;
 }
 
 const idOf = (r: EmojiPuzzleRow) => `${r[0]}:${r[2]}`;
+const isLetter = (ch: string) => /[\p{L}\p{N}]/u.test(ch);
 
-/** Build a 4-choice puzzle: the answer plus three other answers from the same category. */
 export function buildPuzzle(row: EmojiPuzzleRow, random: () => number): Puzzle {
   const [category, emojis, answer] = row;
-  const others = shuffleWith(
-    EMOJI_PUZZLES.filter((r) => r[0] === category && r[2] !== answer).map((r) => r[2]),
-    random,
-  ).slice(0, CHOICES - 1);
-  const choices = shuffleWith([answer, ...others], random);
-  return { id: idOf(row), emojis, category, choices, correctIndex: choices.indexOf(answer) };
+  const chars = [...answer];
+  const letters = chars.map((c, i) => (isLetter(c) ? i : -1)).filter((i) => i >= 0);
+  return { id: idOf(row), emojis, category, answer, revealOrder: shuffleWith(letters, random), maxReveal: Math.floor(letters.length * HINT_MAX_SHARE) };
+}
+
+/** Letters and digits only, lower case, accents dropped; "the", "a" and "an" are optional. */
+const squash = (s: string) => normalizeAnswer(s).replace(/ /g, '');
+
+/**
+ * Typed answers are matched loosely: case, spacing, punctuation and a leading "the" don't matter,
+ * and long answers forgive a typo per ten letters. Near misses are flagged so the player knows to keep going.
+ */
+export function checkGuess(guess: string, answer: string): 'correct' | 'close' | 'wrong' {
+  const g = squash(guess);
+  const w = squash(answer);
+  if (!g) return 'wrong';
+  if (g === w) return 'correct';
+  const dist = levenshtein(g, w);
+  if (dist <= Math.floor(w.length / 10)) return 'correct';
+  if (w.length >= 4 && dist <= Math.max(1, Math.floor(w.length / 5))) return 'close';
+  return 'wrong';
+}
+
+interface PlayerRound {
+  guesses: EmojiDecodeGuess[];
+  count: number;
+  solvedAt: number | null;
+  points: number;
 }
 
 class EmojiDecode implements GameInstance {
@@ -30,10 +84,12 @@ class EmojiDecode implements GameInstance {
   private phase: EmojiDecodePhase = 'question';
   private deadline: number | null = null;
   private askedAt = 0;
-  private answers = new Map<string, { choice: number; at: number }>();
+  private revealed = 0;
+  private rounds = new Map<string, PlayerRound>();
   private eligible = new Set<string>();
   private results: EmojiDecodeResult[] = [];
   private timer: number | null = null;
+  private hintTimer: number | null = null;
   private readonly questionMs: number;
   private streaks = new Map<string, number>();
   private bestStreak = new Map<string, number>();
@@ -58,47 +114,82 @@ class EmojiDecode implements GameInstance {
     this.index++;
     if (this.index >= this.puzzles.length) return this.finish();
     this.phase = 'question';
-    this.answers.clear();
+    this.rounds.clear();
     this.results = [];
+    this.revealed = 0;
     this.eligible = new Set(this.ctx.connectedPlayers().map((p) => p.id));
     this.askedAt = this.ctx.now();
     this.deadline = this.askedAt + this.questionMs;
     this.ctx.clearTimer(this.timer);
     this.timer = this.ctx.setTimer(this.questionMs, () => this.close());
+    this.scheduleHint();
     this.ctx.sync();
   }
 
+  /** Letters drop in one at a time across the last part of the clock, up to half the answer. */
+  private scheduleHint(): void {
+    this.ctx.clearTimer(this.hintTimer);
+    this.hintTimer = null;
+    const max = this.current.maxReveal;
+    if (this.revealed >= max) return;
+    const at = this.questionMs * (HINT_START + ((HINT_END - HINT_START) * this.revealed) / max);
+    const wait = Math.max(0, this.askedAt + at - this.ctx.now());
+    this.hintTimer = this.ctx.setTimer(wait, () => {
+      if (this.phase !== 'question') return;
+      this.revealed++;
+      this.ctx.sync();
+      this.scheduleHint();
+    });
+  }
+
   handleInput(playerId: string, type: string, payload: unknown): void {
-    if (type !== 'answer' || this.phase !== 'question') return;
-    const p = (payload ?? {}) as { round?: unknown; choice?: unknown };
-    if (p.round !== this.index + 1 || this.answers.has(playerId)) return;
+    if (type !== 'guess' || this.phase !== 'question') return;
+    const p = (payload ?? {}) as { round?: unknown; text?: unknown };
+    if (p.round !== this.index + 1 || typeof p.text !== 'string') return;
     if (this.deadline === null || this.ctx.now() > this.deadline) return;
-    if (!Number.isInteger(p.choice) || (p.choice as number) < 0 || (p.choice as number) >= this.current.choices.length) return;
+    const text = p.text.trim().slice(0, MAX_GUESS_LENGTH);
+    if (!text) return;
+    const mine = this.rounds.get(playerId) ?? { guesses: [], count: 0, solvedAt: null, points: 0 };
+    if (mine.solvedAt !== null) return;
     this.eligible.add(playerId);
-    this.answers.set(playerId, { choice: p.choice as number, at: this.ctx.now() });
+    mine.count++;
+    const verdict = checkGuess(text, this.current.answer);
+    if (verdict === 'correct') {
+      mine.solvedAt = this.ctx.now();
+      mine.points = speedScore(this.questionMs - (mine.solvedAt - this.askedAt), this.questionMs);
+    } else {
+      mine.guesses = [...mine.guesses, { text, close: verdict === 'close' }].slice(-KEEP_GUESSES);
+    }
+    this.rounds.set(playerId, mine);
     this.ctx.sync();
     if (this.allIn()) this.close();
   }
 
+  private solved(id: string): boolean {
+    return (this.rounds.get(id)?.solvedAt ?? null) !== null;
+  }
+
   private allIn(): boolean {
-    return this.answers.size > 0 && [...this.eligible].every((id) => !this.ctx.player(id)?.connected || this.answers.has(id));
+    const live = [...this.eligible].filter((id) => this.ctx.player(id)?.connected);
+    return live.length > 0 && live.every((id) => this.solved(id));
   }
 
   private close(): void {
     if (this.phase !== 'question') return;
     this.ctx.clearTimer(this.timer);
-    const q = this.current;
+    this.ctx.clearTimer(this.hintTimer);
+    this.hintTimer = null;
     this.results = [];
     for (const player of this.ctx.players()) {
-      const a = this.answers.get(player.id);
-      if (!a && !this.eligible.has(player.id)) continue;
-      const correct = !!a && a.choice === q.correctIndex;
-      const points = correct ? speedScore(this.questionMs - (a!.at - this.askedAt), this.questionMs) : 0;
+      const r = this.rounds.get(player.id);
+      if (!r && !this.eligible.has(player.id)) continue;
+      const correct = !!r && r.solvedAt !== null;
+      const points = correct ? r!.points : 0;
       if (points) this.ctx.scores.award(player.id, points);
       const streak = correct ? (this.streaks.get(player.id) ?? 0) + 1 : 0;
       this.streaks.set(player.id, streak);
       this.bestStreak.set(player.id, Math.max(streak, this.bestStreak.get(player.id) ?? 0));
-      this.results.push({ playerId: player.id, nickname: player.nickname, color: player.color, choice: a?.choice ?? null, correct, points });
+      this.results.push({ playerId: player.id, nickname: player.nickname, color: player.color, correct, points, guesses: r?.count ?? 0 });
     }
     this.results.sort((x, y) => y.points - x.points);
     this.phase = 'reveal';
@@ -127,7 +218,7 @@ class EmojiDecode implements GameInstance {
 
   onPlayerRemoved(playerId: string): void {
     this.eligible.delete(playerId);
-    this.answers.delete(playerId);
+    this.rounds.delete(playerId);
     if (this.phase === 'question' && this.allIn()) this.close();
   }
 
@@ -139,13 +230,20 @@ class EmojiDecode implements GameInstance {
   }
 
   private publicPuzzle(): EmojiPuzzlePublic {
-    const { id, emojis, category, choices } = this.current;
-    return { id, emojis, category, choices };
+    const { id, emojis, category, answer, revealOrder } = this.current;
+    const shown = new Set(revealOrder.slice(0, this.revealed));
+    return {
+      id,
+      emojis,
+      category,
+      prompt: PROMPTS[category] ?? 'Name it',
+      hint: [...answer].map((ch, i) => (isLetter(ch) && !shown.has(i) ? '_' : ch)),
+      letters: revealOrder.length,
+      revealedLetters: this.revealed,
+    };
   }
 
   hostView(): EmojiDecodeHostView {
-    const distribution = this.current.choices.map(() => 0);
-    for (const a of this.answers.values()) distribution[a.choice]++;
     return {
       game: 'emoji-decode',
       phase: this.phase,
@@ -154,16 +252,18 @@ class EmojiDecode implements GameInstance {
       puzzle: this.publicPuzzle(),
       questionTime: this.questionMs / 1000,
       deadline: this.deadline,
-      answeredIds: [...this.answers.keys()],
-      eligibleCount: [...this.eligible].filter((id) => this.ctx.player(id)?.connected || this.answers.has(id)).length,
-      reveal: this.phase === 'reveal' ? { correctIndex: this.current.correctIndex, distribution, results: this.results } : null,
+      solvedIds: [...this.rounds.entries()].filter(([, r]) => r.solvedAt !== null).map(([id]) => id),
+      eligibleCount: [...this.eligible].filter((id) => this.ctx.player(id)?.connected || this.solved(id)).length,
+      reveal: this.phase === 'reveal' ? { answer: this.current.answer, results: this.results } : null,
       leaderboard: this.ctx.scores.leaderboard(),
       serverNow: this.ctx.now(),
     };
   }
 
   playerView(playerId: string): EmojiDecodePlayerView {
-    const mine = this.results.find((r) => r.playerId === playerId);
+    const r = this.rounds.get(playerId);
+    const solved = r?.solvedAt != null;
+    const mine = this.results.find((x) => x.playerId === playerId);
     return {
       game: 'emoji-decode',
       phase: this.phase,
@@ -171,8 +271,11 @@ class EmojiDecode implements GameInstance {
       totalRounds: this.puzzles.length,
       puzzle: this.publicPuzzle(),
       deadline: this.deadline,
-      myChoice: this.answers.get(playerId)?.choice ?? null,
-      result: this.phase === 'reveal' ? { correct: mine?.correct ?? false, points: mine?.points ?? 0, correctIndex: this.current.correctIndex } : null,
+      solved,
+      myPoints: r?.points ?? 0,
+      myGuesses: r?.guesses ?? [],
+      answer: solved || this.phase === 'reveal' ? this.current.answer : null,
+      result: this.phase === 'reveal' ? { correct: mine?.correct ?? false, points: mine?.points ?? 0 } : null,
       score: this.ctx.scores.get(playerId),
       rank: this.ctx.scores.rankOf(playerId),
       serverNow: this.ctx.now(),
@@ -181,11 +284,12 @@ class EmojiDecode implements GameInstance {
 
   dispose(): void {
     this.ctx.clearTimer(this.timer);
+    this.ctx.clearTimer(this.hintTimer);
   }
 }
 
 export const emojiDecode: GameModule = {
   meta: getGameMeta('emoji-decode')!,
-  inputRateLimit: { perSecond: 3, burst: 6 },
+  inputRateLimit: { perSecond: 4, burst: 8 },
   create: (ctx) => new EmojiDecode(ctx),
 };

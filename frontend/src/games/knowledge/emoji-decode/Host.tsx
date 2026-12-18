@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion';
-import { Check } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import type { EmojiDecodeHostView } from '@dts/shared';
 import type { HostGameProps } from '../../types';
@@ -8,7 +7,7 @@ import { Avatar } from '../../../components/Avatar';
 import { useMusic } from '../../../audio/useAudio';
 import { getAudio } from '../../../audio/AudioManager';
 import { AnsweredChips, RevealScoreboard } from '../../common/RoundScreens';
-import { CHOICE_STYLES } from '../brain-battle/choices';
+import { AnswerBlanks, CategoryBanner } from './Hint';
 
 export function EmojiDecodeHost({ view, room, offset }: HostGameProps<EmojiDecodeHostView>) {
   const { phase, puzzle, reveal } = view;
@@ -20,42 +19,42 @@ export function EmojiDecodeHost({ view, room, offset }: HostGameProps<EmojiDecod
     last.current = key;
     if (phase === 'reveal') getAudio('host').sfx('correct');
   }, [phase, view.round]);
+  const lastLetters = useRef(0);
+  useEffect(() => {
+    if (phase === 'question' && puzzle.revealedLetters > lastLetters.current) getAudio('host').sfx('tick');
+    lastLetters.current = puzzle.revealedLetters;
+  }, [phase, puzzle.revealedLetters]);
 
   return (
     <div className="mx-auto max-w-6xl">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="chip bg-purple/20 font-display text-lg text-violet">Puzzle {view.round} / {view.totalRounds}</span>
-          <span className="chip bg-white/5 text-muted">{puzzle.category}</span>
-        </div>
-        {phase === 'question' && <span className="font-display text-xl text-muted">{view.answeredIds.length} / {view.eligibleCount} answered</span>}
+        <span className="chip bg-purple/20 font-display text-lg text-violet">Puzzle {view.round} / {view.totalRounds}</span>
+        {phase === 'question' && <span className="font-display text-xl text-muted">{view.solvedIds.length} / {view.eligibleCount} cracked it</span>}
       </div>
-      <motion.div key={puzzle.id} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center text-[min(9rem,14vw)] leading-tight tracking-widest" data-testid="ed-emojis">
+      <CategoryBanner puzzle={puzzle} large />
+      <motion.div key={puzzle.id} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mt-4 text-center text-[min(8rem,12vw)] leading-tight tracking-widest" data-testid="ed-emojis">
         {puzzle.emojis}
       </motion.div>
+      <div className="mx-auto mt-6 max-w-5xl">
+        {reveal ? (
+          <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center font-display text-5xl font-bold text-success" data-testid="ed-correct">
+            {reveal.answer}
+          </motion.div>
+        ) : (
+          <AnswerBlanks hint={puzzle.hint} large />
+        )}
+      </div>
       {phase === 'question' && (
-        <div className="mx-auto mt-6 max-w-3xl">
+        <div className="mx-auto mt-8 max-w-3xl">
           <TimerBar deadline={view.deadline} total={view.questionTime} offset={offset} color="#8B5CF6" ticks large />
+          <p className="mt-2 text-center text-muted">
+            {puzzle.revealedLetters > 0 ? `${puzzle.revealedLetters} letter${puzzle.revealedLetters === 1 ? '' : 's'} revealed. Type your answer on your phone.` : 'Type your answer on your phone. Letters drop in as time runs out.'}
+          </p>
         </div>
       )}
-      <div className="mx-auto mt-6 grid max-w-5xl gap-3 sm:grid-cols-2">
-        {puzzle.choices.map((c, i) => {
-          const st = CHOICE_STYLES[i];
-          const right = reveal?.correctIndex === i;
-          const dim = reveal && !right;
-          return (
-            <div key={c} className={`flex items-center gap-3 rounded-3xl p-4 ${st.bg} ${st.text} font-display text-2xl font-semibold shadow-lg transition ${dim ? 'opacity-30' : ''} ${right ? 'ring-4 ring-white' : ''}`} data-testid={right ? 'ed-correct' : undefined}>
-              <st.icon className="size-7 shrink-0 fill-current opacity-80" />
-              <span className="flex-1 leading-tight">{c}</span>
-              {reveal && <span className="rounded-full bg-black/25 px-3 py-0.5 text-lg">{reveal.distribution[i]}</span>}
-              {right && <Check className="size-8" />}
-            </div>
-          );
-        })}
-      </div>
       {phase === 'question' ? (
         <div className="mt-8">
-          <AnsweredChips players={room.players} doneIds={view.answeredIds} />
+          <AnsweredChips players={room.players} doneIds={view.solvedIds} />
         </div>
       ) : (
         reveal && (

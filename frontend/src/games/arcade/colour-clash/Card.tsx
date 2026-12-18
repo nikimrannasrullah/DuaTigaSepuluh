@@ -1,6 +1,6 @@
 import { CLASH_COLOURS, type ClashCard, type ColourClashRule } from '@dts/shared';
 
-export const RULE_LABEL: Record<ColourClashRule, string> = { ink: 'Tap the PAINT colour', word: 'Tap what the WORD says' };
+export const RULE_LABEL: Record<ColourClashRule, string> = { ink: 'Tap the PAINT colour', word: 'Tap the colour the WORD names' };
 
 /** A colour word painted in a (usually different) colour. */
 export function ClashWord({ card, className = '' }: { card: ClashCard; className?: string }) {

@@ -38,7 +38,8 @@ export function ColourClashController({ view, sendFast, offset, room }: Controll
       <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
         <Palette className="size-14 text-cyan" />
         <h2 className="mt-3 text-3xl font-bold">{RULE_LABEL[view.rule]}</h2>
-        <p className="mt-2 text-muted">{view.rule === 'ink' ? 'Ignore what the word says.' : 'Ignore the colour of the paint.'}</p>
+        <p className="mt-2 text-muted">{view.rule === 'ink' ? 'Ignore what the word says.' : 'Ignore the paint. The buttons are colours only, no words.'}</p>
+        <p className="mt-1 text-sm text-muted">The buttons move around after every tap.</p>
         <div className="mt-6 font-display text-8xl font-bold text-yellow">{count > 0 ? count : 'GO!'}</div>
       </div>
     );
@@ -80,13 +81,33 @@ export function ColourClashController({ view, sendFast, offset, room }: Controll
           )}
         </AnimatePresence>
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        {CLASH_COLOURS.map((c, i) => (
-          <motion.button key={c.key} whileTap={{ scale: 0.93 }} onPointerDown={answer(i)} className="flex h-24 items-center justify-center gap-2 rounded-3xl bg-elevated font-display text-2xl font-bold text-ink" data-testid={`cc-${c.key}`}>
-            <span className="size-7 rounded-full" style={{ background: c.hex }} />
-            {c.label}
-          </motion.button>
-        ))}
+      <div className="grid grid-cols-2 gap-3" data-testid="cc-buttons">
+        {(card?.order ?? CLASH_COLOURS.map((_, i) => i)).map((i) => {
+          const c = CLASH_COLOURS[i];
+          // Word rounds show colour only: matching the word to a written label would be too easy.
+          const swatchOnly = view.rule === 'word';
+          return (
+            <motion.button
+              key={`${index}-${c.key}`}
+              initial={{ scale: 0.85, opacity: 0.4 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.1 }}
+              whileTap={{ scale: 0.93 }}
+              onPointerDown={answer(i)}
+              className={`flex h-24 items-center justify-center gap-2 rounded-3xl font-display text-2xl font-bold text-ink ${swatchOnly ? 'border-4 border-white/15' : 'bg-elevated'}`}
+              style={swatchOnly ? { background: c.hex } : undefined}
+              aria-label={c.label}
+              data-testid={`cc-${c.key}`}
+            >
+              {!swatchOnly && (
+                <>
+                  <span className="size-7 rounded-full" style={{ background: c.hex }} />
+                  {c.label}
+                </>
+              )}
+            </motion.button>
+          );
+        })}
       </div>
     </div>
   );

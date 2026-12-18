@@ -24,7 +24,7 @@ The platform has three collections, and **all twenty games are playable**.
 | | **Memory Rush**: items flash up, then vanish; answer a question about what you saw (missing item, count, order or colour) | 1–30 |
 | | **Misfit**: four things appear; tap the one that doesn't belong, then see why | 1–30 |
 | | **Rank It**: put four things in order (oldest to newest, smallest to largest…); every item in the right place scores | 1–30 |
-| | **Emoji Decode**: crack movies, songs, peribahasa, phrases, food and places from a row of emojis (283 puzzles) | 1–30 |
+| | **Emoji Decode**: type the movie, song, peribahasa, phrase, food or place hidden in a row of emojis; blanks show the answer's shape and letters drop in as time runs out, up to half (283 puzzles) | 1–30 |
 | | **Hive Mind**: answer prompts like “a yellow fruit” and score for matching everyone else; the room leader merges answers that mean the same thing (236 prompts) | 2–30 |
 | 🎨 Creative | **Draw & Guess**: one player draws on their phone, everyone else guesses with an optional subtle clue. Twist: limited-ink turns allow only 5 lines | 2–30 |
 | | **Caption Battle**: everyone captions the same silly emoji scene, then votes for the best (no self-votes) | 3–30 |
@@ -37,7 +37,7 @@ The platform has three collections, and **all twenty games are playable**.
 | | **Tap Frenzy**: short bursts of furious tapping; “Left Right” rounds only count alternating taps | 1–30 |
 | | **Pattern Memory**: four coloured pads light up in a pattern that grows every round; repeat it on your phone | 1–30 |
 | | **Stop the Clock**: a stopwatch starts, then vanishes; stop it as close to the target time as you can | 1–30 |
-| | **Colour Clash**: colour words painted in the wrong colours; tap the paint colour (or the word, in word rounds) | 1–30 |
+| | **Colour Clash**: colour words painted in the wrong colours; tap the paint colour, or in word rounds the colour the word names (colour-only buttons); buttons swap places every card | 1–30 |
 | | **Bomb Pass**: a ticking bomb with a secret fuse; answer a quick question to pass it on (526 questions plus endless quick maths) | 2–30 |
 
 Games with word or question pools remember what a room has already used, so playing again in the same room
